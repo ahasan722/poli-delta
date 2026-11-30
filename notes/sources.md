@@ -150,3 +150,9 @@ Annotated list of the 25 most useful documents found (Oct 2026). Grade: A = peer
 - National series, 1972 to 2025: World Bank, World Development Indicators (CC BY 4.0), https://data.worldbank.org/country/bangladesh . Nineteen indicators, listed with their codes in `pipeline/make_economy.py`; the values as read are in `raw/economy_wdi/`.
 - "Move together" grid: Spearman rank correlation of the year-to-year changes of each pair of series, over the years both have. It describes association in one country's history, not cause.
 - The moving chart follows the form of Gapminder's bubble chart (https://www.gapminder.org/tools/), with one country followed through time instead of many countries compared.
+
+## v19: industry
+
+- Sites: OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright , read on 30 November 2026 through QLever (https://qlever.dev/osm-planet): objects inside Bangladesh tagged power=plant, man_made=works, industrial=*, named landuse=industrial or building=industrial, ports, and objects whose name carries a word such as Garments, Textile, Cement or Steel. Cleaning and the rules for each kind are in `pipeline/make_industry.py`; the values as read are in `raw/industry_osm/`.
+- Limits: volunteer mapping is uneven. Brick kilns and power plants are well covered; garment factories are not (326 here against 3,320 export factories counted by Mapped in Bangladesh, whose data may not be copied). Power plant capacity is as tagged in OpenStreetMap.
+- Front page pictures: taken from the running site by `pipeline/make_thumbs.py`.

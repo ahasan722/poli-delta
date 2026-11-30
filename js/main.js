@@ -5,23 +5,24 @@
 // Navigation is a stepper (buttons, keys, the wheel over the story panel); the wheel over the map zooms it.
 // Every step and selection lives in the URL, so the Back button and shared links work.
 import * as THREE from "three";
-import { buildTerrain, heightSampler, toScene, GRID, KM_PER_DEG_LAT, KM_PER_DEG_LON } from "./terrain.js?v=18";
-import { buildStorms, buildFarRivers, buildRivers, buildDistricts, buildPrisms, makeLabel, PLACES } from "./layers.js?v=18";
-import { CHAPTERS, SITE, GIY } from "./story.js?v=18";
-import { charts } from "./charts.js?v=18";
-import { cards } from "./cards.js?v=18";
-import { WindField, StormPlayer } from "./wind.js?v=18";
-import { BASE, SEV, sevHex, windHex, WIND, FLOOD, LOW, RIVER, ACCENT, DEPTH, CROP, CROP_NAME, REGION, REGION_ORDER, hex, WET, BIRD, FISHR, MANGROVE, TEA, SEASONCOL, ROAD, RAIL, RAIN, POPC, ACC, BURD, CARE, RSYS, NATION, CITYC, NAMEK, GIK, ECO } from "./palette.js?v=18";
-import { createBoard, ecoBars, ecoLines, ecoStack, ecoCorr, show as showEco } from "./economy.js?v=18";
-import { buildNames, updateNames, buildGI, updateGI, namesList, drawNameTest, nameCard, drawGIYears, giList, GI_KIND, GI_ORDER } from "./heritage.js?v=18";
-import { buildSource, updateSource, riverBox, drawSourceStrips, sourceCard, RGROUPS, buildCities, updateCities, drawCityBars, cityPop } from "./source.js?v=18";
-import { buildTransport, updateTransport } from "./transport.js?v=18";
-import { buildRain, drawRainYear, drawRainYears, rainHex } from "./rain.js?v=18";
-import { buildV12, updateV12, drawCalendar, drawTea, drawTeaOut, drawTigers, drawSundFish, inField, MONTH } from "./v12.js?v=18";
-import { buildWet, updateWet, wetAt, haorR, drawHaorDistricts, drawBirds, drawFishNational, drawFishSpecies, sparkKt } from "./wet.js?v=18";
-import { icon, hydrate, STEP_ICON } from "./icons.js?v=18";
-import { buildHealth, updateHealth, drawPopNat, modelTable, districtModelTable, drawCatch, popHex, accHex, burdHex, ACC_BR, M as Mfmt } from "./people.js?v=18";
-import { buildAtlas, updateAtlas, drawMerge, drawHilsa, drawHalda, drawClock, drawDecades, drawFloodYears, drawErosion, seasonOf, monthOf } from "./atlas.js?v=18";
+import { buildTerrain, heightSampler, toScene, GRID, KM_PER_DEG_LAT, KM_PER_DEG_LON } from "./terrain.js?v=19";
+import { buildStorms, buildFarRivers, buildRivers, buildDistricts, buildPrisms, makeLabel, PLACES } from "./layers.js?v=19";
+import { CHAPTERS, SITE, GIY } from "./story.js?v=19";
+import { charts } from "./charts.js?v=19";
+import { cards } from "./cards.js?v=19";
+import { WindField, StormPlayer } from "./wind.js?v=19";
+import { BASE, SEV, sevHex, windHex, WIND, FLOOD, LOW, RIVER, ACCENT, DEPTH, CROP, CROP_NAME, REGION, REGION_ORDER, hex, WET, BIRD, FISHR, MANGROVE, TEA, SEASONCOL, ROAD, RAIL, RAIN, POPC, ACC, BURD, CARE, RSYS, NATION, CITYC, NAMEK, GIK, ECO, INDK } from "./palette.js?v=19";
+import { createBoard, ecoBars, ecoLines, ecoStack, ecoCorr, show as showEco } from "./economy.js?v=19";
+import { buildIndustry, updateIndustry, pickIndustry, indChips, beltList, drawBelt, drawIndDistricts, plantList, IND_ORDER, IND_SETS } from "./industry.js?v=19";
+import { buildNames, updateNames, buildGI, updateGI, namesList, drawNameTest, nameCard, drawGIYears, giList, GI_KIND, GI_ORDER } from "./heritage.js?v=19";
+import { buildSource, updateSource, riverBox, drawSourceStrips, sourceCard, RGROUPS, buildCities, updateCities, drawCityBars, cityPop } from "./source.js?v=19";
+import { buildTransport, updateTransport } from "./transport.js?v=19";
+import { buildRain, drawRainYear, drawRainYears, rainHex } from "./rain.js?v=19";
+import { buildV12, updateV12, drawCalendar, drawTea, drawTeaOut, drawTigers, drawSundFish, inField, MONTH } from "./v12.js?v=19";
+import { buildWet, updateWet, wetAt, haorR, drawHaorDistricts, drawBirds, drawFishNational, drawFishSpecies, sparkKt } from "./wet.js?v=19";
+import { icon, hydrate, STEP_ICON } from "./icons.js?v=19";
+import { buildHealth, updateHealth, drawPopNat, modelTable, districtModelTable, drawCatch, popHex, accHex, burdHex, ACC_BR, M as Mfmt } from "./people.js?v=19";
+import { buildAtlas, updateAtlas, drawMerge, drawHilsa, drawHalda, drawClock, drawDecades, drawFloodYears, drawErosion, seasonOf, monthOf } from "./atlas.js?v=19";
 
 const $ = id => document.getElementById(id);
 const stage = $("stage");
@@ -45,14 +46,14 @@ const DEFAULT_RULE = { theme: "rule", metric: "pop_le5", sevMin: 3, crop: "aman"
 const FOV = 26, DUR_DIM = 1.4;
 const state = {
   step: 0, lastStory: 0, dimTarget: 1, dimP: 0, pick: 0, hover: 0, storm: null, rule: { ...DEFAULT_RULE },
-  tl: { t: 0, playing: false, speed: 1, def: null }, ov: {}, season: "all", haz: "rain", ecoYr: 0, herSel: null, herFar: false, herT: -9, herFarT: -9, giKind: null, giYr: 0, srcSel: null, srcGrp: null, citySel: null, cityYr: 0, trMode: "all", fishTab: "hilsa", hk: "uhc", wetTab: "haors", trk: { q: "", k: 0, sort: -1, view: "list" }, hoverStorm: null, wetHover: null, about: false, renders: 0, frames: 0, frameTimes: [], ready: false, gl: true, sheetH: 0
+  tl: { t: 0, playing: false, speed: 1, def: null }, ov: {}, season: "all", haz: "rain", ecoYr: 0, indSel: null, indT: -9, indChip: null, indStop: -1, herSel: null, herFar: false, herT: -9, herFarT: -9, giKind: null, giYr: 0, srcSel: null, srcGrp: null, citySel: null, cityYr: 0, trMode: "all", fishTab: "hilsa", hk: "uhc", wetTab: "haors", trk: { q: "", k: 0, sort: -1, view: "list" }, hoverStorm: null, wetHover: null, about: false, renders: 0, frames: 0, frameTimes: [], ready: false, gl: true, sheetH: 0
 };
 const D = {};
-let ecoBoard = null, ecoCh = [], nameG = null, giG = null, nameCh = null, giCh = null, srcG = null, cityG = null, srcCh = null, cityCh = null, healthG = null, popCh = null, atlasG = null, wetG = null, v12G = null, trG = null, rainL = null, rainCh = null, cal = null, eye = null, renderer, scene, camera, terrain, rivers, farRivers, labels, districts, prisms, ranks, storms, wind, player, site, sampleH;
+let indG = null, ecoBoard = null, ecoCh = [], nameG = null, giG = null, nameCh = null, giCh = null, srcG = null, cityG = null, srcCh = null, cityCh = null, healthG = null, popCh = null, atlasG = null, wetG = null, v12G = null, trG = null, rainL = null, rainCh = null, cal = null, eye = null, renderer, scene, camera, terrain, rivers, farRivers, labels, districts, prisms, ranks, storms, wind, player, site, sampleH;
 const cur = {};                       // the values on screen, eased toward the step's targets
 
 // ---- loading, with real progress ------------------------------------------------------------------
-let loaded = 0; const TOTAL = 19;
+let loaded = 0; const TOTAL = 20;
 const tick = x => { loaded += 1; $("loadFill").style.width = Math.round(loaded / TOTAL * 100) + "%"; $("loadPct").textContent = Math.round(loaded / TOTAL * 100) + "%"; return x; };
 const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(tick(i)); i.onerror = () => rej(new Error("could not load " + src)); i.src = src; });
 const loadJson = src => fetch(src).then(r => r.ok ? r.json() : null).catch(() => null).then(tick);
@@ -126,10 +127,10 @@ const stepPose = i => { const v = CHAPTERS[i].view; return state.dimTarget ? fit
 // ---- boot ------------------------------------------------------------------------------------------
 async function boot() {
   state.gl = hasGL();
-  const [hImg, mImg, cImg, cRGB, dImg, far, stormsJson, expo, riversJson, distJson, distGeo, impact, agri, atlas, wet, v12, v13, transport, rain, pop, source, heritage, economy] = await Promise.all([
+  const [hImg, mImg, cImg, cRGB, dImg, far, stormsJson, expo, riversJson, distJson, distGeo, impact, agri, atlas, wet, v12, v13, transport, rain, pop, source, heritage, economy, industry] = await Promise.all([
     loadImg("data/height.png"), loadImg("data/mask.png"), loadImg("data/cover.png"), loadImg("data/cover_rgb.png"), loadImg("data/district_id.png"),
     loadJson("data/rivers_far.geojson"), loadJson("data/storms.json"), loadJson("data/exposure.json"), loadJson("data/rivers.json"),
-    loadJson("data/districts.json"), loadJson("data/districts.geojson"), loadJson("data/cyclones_impact.json"), loadJson("data/agri.json"), loadJson("data/atlas.json"), loadJson("data/wet.json"), loadJson("data/v12.json"), loadJson("data/v13.json"), loadJson("data/transport.json"), loadJson("data/rain.json"), loadJson("data/pop.json"), loadJson("data/source.json"), loadJson("data/heritage.json"), loadJson("data/economy.json")
+    loadJson("data/districts.json"), loadJson("data/districts.geojson"), loadJson("data/cyclones_impact.json"), loadJson("data/agri.json"), loadJson("data/atlas.json"), loadJson("data/wet.json"), loadJson("data/v12.json"), loadJson("data/v13.json"), loadJson("data/transport.json"), loadJson("data/rain.json"), loadJson("data/pop.json"), loadJson("data/source.json"), loadJson("data/heritage.json"), loadJson("data/economy.json"), loadJson("data/industry.json")
   ]);
   try { await Promise.all(['500 20px "IBM Plex Sans"', '600 20px "IBM Plex Sans"', '500 20px "Newsreader"'].map(f => document.fonts.load(f))); } catch (e) {}
   tick();
@@ -142,7 +143,7 @@ async function boot() {
   ds.forEach(d => { const a = agri.districts[d.id]; const f = wet.fish[d.name]; if (a && f) for (const k in FK) a.crops[k] = f[FK[k]]; });
   for (const k in FK) agri.crop_years[k] = wet.fish_year;
   // v13: jute, maize, onion and garlic from the 2024 yearbook (2023-24); bagda and galda farms; ranks among the 64 for every crop
-  D.v12 = v12; D.v13 = v13; D.tr = transport; D.rain = rain; D.pop = pop; D.src = source; D.her = heritage; D.eco = economy;
+  D.v12 = v12; D.v13 = v13; D.tr = transport; D.rain = rain; D.pop = pop; D.src = source; D.her = heritage; D.eco = economy; D.ind = industry;
   for (const c of ["jute", "maize", "onion", "garlic"]) { ds.forEach(d => { const a = agri.districts[d.id]; if (a) a.crops[c] = v13.crops[c][d.name] || 0; }); agri.crop_years[c] = v13.year; agri.national[c] = v13.nat[c]; }
   ds.forEach(d => { const a = agri.districts[d.id]; if (a) { a.crops.fish_bagda = v13.shrimp.bagda[d.name] || 0; a.crops.fish_galda = v13.shrimp.galda[d.name] || 0; } }); agri.crop_years.fish_bagda = agri.crop_years.fish_galda = v13.year;
   for (const c of Object.keys(agri.national)) { const order = ds.filter(d => agri.districts[d.id]).sort((x, y) => (agri.districts[y.id].crops[c] || 0) - (agri.districts[x.id].crops[c] || 0)); order.forEach((d, i) => { const a = agri.districts[d.id]; a.crop_rank = a.crop_rank || {}; a.crop_rank[c] = i + 1; }); }
@@ -202,7 +203,7 @@ function buildScene({ hImg, mImg, cImg, cRGB, dImg, far, riversJson, distGeo }) 
   trG = buildTransport(D.tr, sampleH, 14); scene.add(trG);
   healthG = buildHealth(D.pop, sampleH); scene.add(healthG);
   srcG = buildSource(D.src, sampleH, 14); scene.add(srcG); cityG = buildCities(D.src, sampleH, 14); scene.add(cityG);
-  nameG = buildNames(D.her, sampleH, 14); scene.add(nameG); giG = buildGI(D.her, Object.fromEntries(D.districts.map(d => [d.name, d.centroid])), sampleH, 14); scene.add(giG);
+  nameG = buildNames(D.her, sampleH, 14); scene.add(nameG); indG = buildIndustry(D.ind, sampleH, 14); scene.add(indG); giG = buildGI(D.her, Object.fromEntries(D.districts.map(d => [d.name, d.centroid])), sampleH, 14); scene.add(giG);
   rainL = buildRain(D.rain, (lon, lat) => { const px = Math.min(D.idW - 1, Math.floor((lon - GRID.W) / (GRID.E - GRID.W) * D.idW)), py = Math.min(D.idH - 1, Math.floor((GRID.N - lat) / (GRID.N - GRID.S) * D.idH)); return D.idPix[(py * D.idW + px) * 4] > 0; }); scene.add(rainL);
   v12G = buildV12(D.v12, Object.fromEntries(D.districts.map(d => [d.name, d.centroid]))); Object.values(v12G).forEach(g => scene.add(g));
   // the eye of a storm being played: a ring as wide as its wind and a dot that follows the track
@@ -386,7 +387,7 @@ function frame(now) {
   applyOffset(camera, off); pose(camera, cam);
   const vw = view(cam); $("needle").style.transform = `rotate(${(180 - vw.az).toFixed(1)}deg)`;
   // continuous animations that need frames
-  const live = (v.wind > 0.01) || (v.site > 0.01) || state.storm || v.junctions > 0.05 || v.fishrun > 0.05 || v.coastpts > 0.05 || v.birdflow > 0.05 || v.beels > 0.05 || v.birds > 0.05 || v.transport > 0.05 || v.rain > 0.05 || v.health > 0.05 || v.source > 0.05 || v.cities > 0.05 || v.names > 0.05 || v.gi > 0.05 || (v.flow > 0.5 && v.rivers > 0.3) || (v.uSeaLevel > 0.01 || v.uBathy > 0.01);
+  const live = (v.wind > 0.01) || (v.site > 0.01) || state.storm || v.junctions > 0.05 || v.fishrun > 0.05 || v.coastpts > 0.05 || v.birdflow > 0.05 || v.beels > 0.05 || v.birds > 0.05 || v.transport > 0.05 || v.rain > 0.05 || v.health > 0.05 || v.source > 0.05 || v.cities > 0.05 || v.names > 0.05 || v.gi > 0.05 || v.industry > 0.05 || (v.flow > 0.5 && v.rivers > 0.3) || (v.uSeaLevel > 0.01 || v.uBathy > 0.01);
   if (!(moving || live || interacting || need > 0)) { lastFrame = now; return; }
   need = Math.max(0, need - 1);
   scene.fog.near = cam.d * 1.2; scene.fog.far = cam.d * 3.2;
@@ -395,7 +396,7 @@ function frame(now) {
   for (const key of ["uSeaLevel", "uRiverGlow", "uFar", "uLowBand", "uSink", "uCoverMix", "uForest", "uWet", "uBuilt", "uLoss", "uBathy"]) U[key].value = v[key];
   U.uExag.value = v.uExag * eExag; U.uCutOn.value = 0; U.uTime.value = time;
   // the overlays were built at 14x; they follow the relief as it rises and lies down
-  const ys = Math.max(0.03, eExag * v.uExag / 14); [rivers, farRivers, districts, storms, wind.mesh, labels, site, ...Object.values(atlasG), ...Object.values(wetG), ...Object.values(v12G), trG, healthG, srcG, cityG, nameG, giG].forEach(g => g.scale.y = ys);
+  const ys = Math.max(0.03, eExag * v.uExag / 14); [rivers, farRivers, districts, storms, wind.mesh, labels, site, ...Object.values(atlasG), ...Object.values(wetG), ...Object.values(v12G), trG, healthG, srcG, cityG, nameG, giG, indG].forEach(g => g.scale.y = ys);
   // labels step back while the camera flies or the view changes dimension
   const lf = (1 - smoothstep(0, 0.12, P) * smoothstep(1, 0.88, P)) * (1 - 0.85 * fl);
   rivers.children.forEach(o => { if (o.material.uniforms) { o.material.uniforms.uOpacity.value = (o.name === "major" ? 0.9 : 0.45) * v.rivers; o.material.uniforms.uTime.value = time; o.material.uniforms.uFlow.value = v.flow; } else o.material.opacity = v.riverLabels * lf; });
@@ -414,6 +415,7 @@ function frame(now) {
   updateSource(srcG, v.source || 0, lf, time, sc, v.srcprog ?? 1, state.srcSel, state.srcGrp); updateCities(cityG, v.cities || 0, lf, time, D.src.city_years, v.cityyear || 2022, state.citySel); cityTick(v);
   updateNames(nameG, v.names || 0, lf, time, state.herSel, state.herFar, state.herT, state.herFarT); updateGI(giG, v.gi || 0, lf, time, sc, v.giyear ?? 7.99, GIY, state.giKind); giTick(v); ecoTick(v);
   const fit = s => { if (s.isSprite && s.userData.base) s.scale.set(s.userData.base.w * sc, s.userData.base.h * sc, 1); };
+  if (updateIndustry(indG, v.industry || 0, lf, time, state.indSel, state.indT)) indG.children.forEach(fit); indTick(v);
   Object.values(atlasG).forEach(g => g.visible && g.children.forEach(fit)); Object.values(wetG).forEach(g => g.visible && g.children.forEach(fit)); Object.values(v12G).forEach(g => g.visible && g.children.forEach(fit)); if (trG.visible) trG.children.forEach(fit); if (srcG.visible) srcG.children.forEach(fit); if (cityG.visible) cityG.children.forEach(fit); if (nameG.visible) nameG.children.forEach(fit); if (giG.visible) giG.children.forEach(fit); labels.children.forEach(fit); rivers.children.forEach(fit); ranks.children.forEach(fit); site.children.forEach(fit); storms.children.forEach(s => { if (s.userData.isStormLabel) fit(s); });
   if (state.storm && state.tl.def) { const s = player.storm; const n = s.pts.length; player.t = player.t0 + state.tl.t * (n - 1 - player.t0); syncTimeline(); }
   player.step(); wind.step();
@@ -495,7 +497,7 @@ const KEYS = {
   source: [["", "How each river reaches the sea"], ["l:" + RSYS.Brahmaputra, "through the Jamuna"], ["l:" + RSYS.Ganges, "through the Padma"], ["l:" + RSYS.Meghna, "through the Meghna"], ["l:" + RSYS.coast, "on its own"], ["o:" + BASE.text, "source"]],
   names: [["", "What the ending of the name means"], [NAMEK.water, "water: char, khali, chhari"], [NAMEK.market, "trade: ganj, hat, bazar"], [NAMEK.home, "a settlement: pur, nagar, gram, gaon, para, bari"], [NAMEK.land, "the ground: danga, abad"]],
   products: [["", "Products with a geographical indication"], ...GI_ORDER.map(k => [GIK[k], GI_KIND[k].toLowerCase()]), ["o:" + BASE.text, "ring: put forward this year"]],
-  growth: [["", "Economy"]], remit: [["", "Economy"]], trade: [["", "Economy"]], tourism: [["", "Economy"]],
+  remit: [["", "Remittances"], ["l:" + BASE.outline, "district borders; no district figures yet"]], tourism: [["", "Tourism"], ["l:" + BASE.outline, "district borders; no located figures yet"]],
   cities: [["", "City corporations"], [CITYC.fill, "disc: people at the year shown"], ["o:" + BASE.ink, "ring: people in 1991"]],
   fish: [["", "Fish"], ["l:#CC79A7", "hilsa sanctuary"], ["l:#E69F00", "Halda river"], ["#0072B2", "fishing ground"], ["#1f2937", "hilsa moving upriver"]],
   cyclones: [["", "Peak wind on the track"], ["l:" + WIND.major, "96 kt and more"], ["l:" + WIND.hurricane, "64–95 kt"], ["l:" + WIND.gale, "34–63 kt"]],
@@ -518,7 +520,9 @@ const KP = () => { const hk = state.hk, br = ACC_BR[hk], nm = { uhc: "a health c
   return { people: [["", "People per km², colour"], ...POPC.map((c, i) => [c, i === 0 ? "under 800" : i === 4 ? "2,500 and more" : ["800 to 1,100", "1,100 to 1,500", "1,500 to 2,500"][i - 1]]).reverse(), ["", "Height: people"]],
     health: [["", "Average distance to " + nm], ...ACC.map((c, i) => [c, i === 0 ? "under " + br[0] + " km" : i === 4 ? br[3] + " km and more" : br[i - 1] + " to " + br[i] + " km"]).reverse(), ["", "Height: share beyond " + D.pop.access.thresholds[hk] + " km"], [CARE.uhc, "upazila health complex"], ["sq:" + CARE.dh, "district hospital"], ["o:" + CARE.ter, "tertiary hospital"]],
     burden: [["", "Burden in 2050, of 100"], ...BURD.map((c, i) => [c, i === 0 ? "under 40" : i === 4 ? "70 and more" : ["40 to 50", "50 to 60", "60 to 70"][i - 1]]).reverse(), ["", "Height: the same score"]] }; };
+function indKey(id) { const I = D.ind, short = id === "growth", sel = state.indSel || (short ? ["G", "T", "S", "E"] : ["G", "T", "L", "S", "C", "E", "Y", "Z", "H"]); return [["", "Sites in OpenStreetMap"], ...sel.map(k => [INDK[k], I.kinds[k].name.toLowerCase()]), ...(state.indSel ? [] : [["", short ? "and twelve more kinds, under Industry" : "and seven more kinds"]])]; }
 function showKey(id) {
+  if (id === "growth" || id === "trade" || id === "industry") { $("key").innerHTML = indKey(id).map(([c, t]) => !c ? `<div class="kt">${t}</div>` : `<div><i style="background:${c}"></i>${t}</div>`).join(""); return; }
   const r = state.rule; const k = id === "people" || id === "health" || id === "burden" ? KP()[id] : id === "rain" ? [["", "Rain this month, mm"], [RAIN[4], "500 and more"], [RAIN[3], "300 to 500"], [RAIN[2], "150 to 300"], [RAIN[1], "50 to 150"], [RAIN[0], "under 50"], ["l:#1e3a8a", "falling rain"]] : id === "seasons" ? [["", "Largest crop in the ground"], ...D.v12.calendar.map(c => [SEASONCOL[c.crop], c.name]), ["", "Height: tonnes in the ground"]] : id === "explore" || id === "crops" || id === "fishmap" ? (isCrop(r) ? cropKey(r.crop) : r.theme === "landscape" ? landKey() : KEYS.explore) : id === "grow" ? landKey() : (KEYS[id] || []);
   $("key").innerHTML = k.map(([c, t]) => !c ? `<div class="kt">${t}</div>` : c.startsWith("r:") ? `<div>${ramp(...c.slice(2).split(","))}${t}</div>` : c.startsWith("o:") ? `<div><i class="o" style="border-color:${c.slice(2)}"></i>${t}</div>` : c.startsWith("sq:") ? `<div><i class="sq" style="background:${c.slice(3)}"></i>${t}</div>` : `<div><i class="${c.startsWith("l:") ? "l" : ""}" style="background:${c.replace("l:", "")}"></i>${t}</div>`).join("");
 }
@@ -696,8 +700,16 @@ function click(e) {
 let tipTimer = null;
 const tip = $("tip");
 function hideTip() { clearTimeout(tipTimer); tip.classList.remove("on"); }
+function indHover(e) {
+  if (CHAPTERS[state.step].section !== "economy" || !indG || !indG.visible) return false;
+  hideTip(); statusPointer(e.clientX, e.clientY, 0); if (interacting) return true;
+  const r = renderer.domElement.getBoundingClientRect(), h = pickIndustry(D.ind, camera, r.width, r.height, e.clientX - r.left, e.clientY - r.top, state.indSel, sampleH, 14 * indG.scale.y);
+  if (h) { tip.innerHTML = `<div class="t"><i style="background:${INDK[h.k]}"></i>${h.name}</div><div class="row">${h.what}</div>`; tip.classList.add("on"); tipXY = [e.clientX, e.clientY]; placeTip(e.clientX, e.clientY); }
+  renderer.domElement.style.cursor = h ? "pointer" : ""; return true;
+}
 function hover(e) {
   if (!terrain) return;
+  if (indHover(e)) return;
   if (wetHover(e)) return;
   if (!pickable() || interacting) { hideTip(); if (!interacting) statusPointer(e.clientX, e.clientY, districtAt(e.clientX, e.clientY)); return; }
   const id = districtAt(e.clientX, e.clientY); statusPointer(e.clientX, e.clientY, id);
@@ -978,13 +990,17 @@ function seasonTick(v) {
   const m = Math.floor(mv); if (state.rule.month !== m) { state.rule.month = m; applyRule(); if (id === "rain") rainText(m); }
 }
 // ---- economy: one country through fifty years ------------------------------------------------------------------
+const now = () => performance.now() / 1000;
 const ECO_AXES = { growth: ["gdp_pc", "industry_gdp"], remit: ["gdp_pc", "remit_gdp"], trade: ["gdp_pc", "exports_gdp"], tourism: ["year", "tour_arrivals"] };
 function ecoReadout(yr) { if (!ecoBoard) return; const s = D.eco.series[ecoBoard.axes()[1]], row = s.v.find(d => d[0] === yr);
   $("ecoYear").textContent = yr; $("ecoBig").textContent = row ? showEco(row[1], s.fmt) : "no figure"; $("ecoWhat").textContent = `${s.name}${s.fmt.startsWith("pct") || s.fmt === "m1" ? ", " + s.unit : s.fmt === "int" ? "" : ", current US$"}`; }
 function openEconomy(ch) {
   const S = D.eco.series, last = k => S[k].v[S[k].v.length - 1], first = k => S[k].v[0], peak = k => S[k].v.reduce((a, b) => b[1] > a[1] ? b : a), B = v => "$" + f1(v / 1000) + " bn";
-  if (!ecoBoard) ecoBoard = createBoard($("board"), D.eco, () => { state.ecoYr = 0; kick(); });
+  document.body.dataset.eco = ch.id; state.indT = now(); state.indSel = ch.id === "trade" ? IND_SETS.clothing : ch.id === "industry" ? state.indChip : null; showKey(ch.id);
+  if (!ecoBoard) ecoBoard = createBoard($("boardIn"), D.eco, () => { state.ecoYr = 0; kick(); });
   document.querySelectorAll("#ecoSeg button").forEach(b => b.classList.toggle("on", b.dataset.e === ch.id)); document.querySelectorAll(".epane").forEach(p => p.hidden = p.dataset.e !== ch.id);
+  document.querySelector("[data-sec='economy'] .bignum").classList.toggle("tour", ch.id === "industry");
+  if (ch.id === "industry") { openIndustry(); return; }
   ecoBoard.set(...ECO_AXES[ch.id]); state.ecoYr = 0; $("srcEco").textContent = D.eco.src;
   const usd = { tick: v => v >= 1000 ? "$" + v / 1000 + "bn" : "$" + v + "M", tip: v => showEco(v, "musd") };
   if (ch.id === "growth") { $("ecoGrowthLede").innerHTML = `GDP per person was <b>$${Math.round(first("gdp_pc")[1])}</b> in ${first("gdp_pc")[0]} and <b>$${fmt(Math.round(last("gdp_pc")[1]))}</b> in ${last("gdp_pc")[0]}, in current US dollars. Farming's share of output went from ${Math.round(first("agri_gdp")[1])}% to ${Math.round(last("agri_gdp")[1])}%, industry's from ${Math.round(first("industry_gdp")[1])}% to ${Math.round(last("industry_gdp")[1])}%. Press play, or change either measure on the chart.`;
@@ -997,20 +1013,37 @@ function openEconomy(ch) {
     ecoCh = [ecoBars($("chEcoTour"), S.tour_arrivals.v, { tick: v => v / 1000 + "k", tip: v => fmt(v), col: ECO.tour, years: [1995, 2005, 2019], label: "Tourist arrivals by year" }), ecoBars($("chEcoTourR"), S.tour_receipts.v, { tick: v => "$" + v, tip: v => "$" + f1(v) + " M", col: ECO.tour, years: [2002, 2010, 2020], h: 150, label: "Tourism receipts by year" })]; }
 }
 function ecoTick(v) {
-  if (CHAPTERS[state.step].section !== "economy" || !ecoBoard) return; const y = clamp(v.ecoyear ?? 2025, 1972, 2025); ecoBoard.move(y);
+  if (CHAPTERS[state.step].section !== "economy" || !ecoBoard || CHAPTERS[state.step].id === "industry") return; const y = clamp(v.ecoyear ?? 2025, 1972, 2025); ecoBoard.move(y);
   const yr = Math.round(y); if (state.ecoYr !== yr) { state.ecoYr = yr; ecoReadout(yr); ecoCh.forEach(c => c.move(yr)); }
 }
+// ---- industry: the kinds, the belts and the tour ----------------------------------------------------------------
+function indReadout() { const I = D.ind, s = state.indStop, b = s > 0 ? I.belts[s - 1] : null, cnt = k => b ? (b.n[k] || 0) : I.kinds[k].n, n = IND_ORDER.filter(k => k !== "B").reduce((a, k) => a + cnt(k), 0);
+  $("ecoYear").textContent = b ? `Stop ${s} of ${I.belts.length}` : "All of Bangladesh"; $("ecoBig").textContent = fmt(n); $("ecoWhat").textContent = `${b ? b.name + ": " : ""}mills, factories, plants, yards and zones on the map, and ${fmt(cnt("B"))} brick kilns`;
+  $("indBeltTitle").innerHTML = `Sites by kind <small>${b ? b.name : "all of Bangladesh"}</small>`; drawBelt($("chIndBelt"), I, b ? s - 1 : null); $("beltList").innerHTML = beltList(I, b ? s - 1 : -1);
+  $("beltList").querySelectorAll(".belt").forEach(x => x.addEventListener("click", () => { const i = +x.dataset.i + 1; state.tl.t = (state.indStop === i ? 0 : i + 0.02) / 6.999; state.tl.playing = false; syncTimeline(); kick(); })); }
+function openIndustry() { const I = D.ind, K = I.kinds;
+  $("indLede").innerHTML = `<b>${fmt(K.G.n)}</b> garment factories, <b>${fmt(K.T.n)}</b> textile and spinning mills, <b>${fmt(K.E.n)}</b> power plants, ${K.S.n} steel and ${K.C.n} cement works, ${K.J.n} jute mills, ${K.Y.n} shipyards and ship-breaking yards, ${K.H.n} ports: every production site that has been drawn in OpenStreetMap, as one point each. Point at one for its name.`;
+  const chips = () => { $("indChips").innerHTML = indChips(I, state.indChip); $("indChips").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { state.indChip = b.dataset.k && !(state.indChip && state.indChip[0] === b.dataset.k) ? [b.dataset.k] : null; state.indSel = state.indChip; state.indT = now() - 1.2; chips(); showKey("industry"); kick(); })); }; chips();
+  drawIndDistricts($("chIndDist"), I); $("plantList").innerHTML = plantList(I); $("indNote").textContent = I.src; $("srcEco").textContent = ""; state.indStop = -1; }
+function indTick(v) { if (CHAPTERS[state.step].id !== "industry" || !D.ind) return; const s = clamp(Math.floor((v.indstop || 0) + 1e-6), 0, D.ind.belts.length);
+  if (state.indStop === s) return; const was = state.indStop; state.indStop = s; indReadout();
+  if (s > 0) flyBox(D.ind.belts[s - 1].box, 36, 190); else if (was > 0) flyBox([88.05, 20.75, 92.65, 26.6], 30, 190); }
 // ---- the landing page -------------------------------------------------------------------------------------------
-const LAND = [["Land and water", "Twenty-two rivers from source to sea, 373 haors, the Sundarbans.", [["Rivers", "source"], ["Wetlands", "haors"], ["Sundarbans", "sundarbans"]]],
-  ["Hazards", "Cyclone tracks since 1960, rain month by month, floods and erosion.", [["Cyclones", "cyclones"], ["Rain", "rain"], ["Floods", "floods"]]],
-  ["Food", "What each landscape grows, the crop year, tea, hilsa and fish by district.", [["Crops", "crops"], ["Tea", "tea"], ["Fish", "fish"]]],
-  ["People", "Population from 1991 to 2050, twelve city corporations, health care within reach.", [["Population", "people"], ["Cities", "cities"], ["Health care", "health"]]],
-  ["Economy", "Fifty years of growth, remittances, exports and tourism on one chart.", [["Growth", "growth"], ["Remittances", "remit"], ["Exports", "trade"]]],
-  ["Heritage", "What 4,566 place names remember, and 60 products tied to their place.", [["Place names", "names"], ["Crafted and grown", "products"]]]];
+const LAND = [["Land and water", "rivers", "Twenty-two rivers from source to sea, 373 haors, the Sundarbans.", [["Rivers", "source"], ["Wetlands", "haors"], ["Sundarbans", "sundarbans"]]],
+  ["Hazards", "cyclones", "Cyclone tracks since 1960, rain month by month, floods and erosion.", [["Cyclones", "cyclones"], ["Rain", "rain"], ["Floods", "floods"]]],
+  ["Food", "crops", "What each landscape grows, the crop year, tea, hilsa and fish by district.", [["Crops", "crops"], ["Tea", "tea"], ["Fish", "fish"]]],
+  ["People", "cities", "Population from 1991 to 2050, twelve city corporations, health care within reach.", [["Population", "people"], ["Cities", "cities"], ["Health care", "health"]]],
+  ["Economy", "industry", "Where the factories, mills and power plants are, and fifty years of growth, remittances, exports and tourism.", [["Growth", "growth"], ["Industry", "industry"], ["Remittances", "remit"], ["Exports", "trade"], ["Tourism", "tourism"]]],
+  ["Heritage", "names", "What 4,566 place names remember, and 60 products tied to their place.", [["Place names", "names"], ["Crafted and grown", "products"]]]];
 function showLanding(open) { $("landing").hidden = !open; document.body.classList.toggle("landing-open", open); if (open) { $("landing").scrollTop = 0; $("landStory").focus({ preventScroll: true }); } else kick(); }
 function initLanding() {
-  $("landGrid").innerHTML = LAND.map(([t, d, links]) => `<div class="l-card"><h2>${t}</h2><p>${d}</p><div class="l-links">${links.map(([n, id]) => `<button type="button" data-go="${id}">${n}</button>`).join("")}</div></div>`).join("");
-  $("landGrid").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { showLanding(false); showAbout(false); goStep(CHAPTERS.findIndex(c => c.id === b.dataset.go)); }));
+  const go = id => { showLanding(false); showAbout(false); if (id === "@explore") $("modeExplore").click(); else if (id === "@about") $("modeAbout").click(); else goStep(Math.max(0, CHAPTERS.findIndex(c => c.id === id))); };
+  $("landGrid").innerHTML = LAND.map(([t, img, d, links]) => `<div class="l-card"><button type="button" class="l-img" data-go="${links[img === "industry" ? 1 : 0][1]}" aria-label="${t}"><img src="assets/land/${img}.jpg" alt="" loading="lazy" width="720" height="450"></button><h3>${t}</h3><p>${d}</p><div class="l-links">${links.map(([n, id]) => `<button type="button" data-go="${id}">${n}</button>`).join("")}</div></div>`).join("");
+  $("landNav").innerHTML = `<button type="button" class="lead" data-go="cover">The story</button>` + LAND.map(([t, , , links]) => `<div class="lg">${t}</div>` + links.map(([n, id]) => `<button type="button" data-go="${id}">${n}</button>`).join("")).join("") + `<div class="lg">More</div><button type="button" data-go="@explore">Explore a district</button><button type="button" data-go="@about">About and sources</button>`;
+  $("landHeroCap").textContent = "Garment factories (red), textile mills (orange) and other works around Dhaka, as drawn in OpenStreetMap.";
+  $("landing").querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+  $("landMenu").addEventListener("click", () => { const o = $("landNav").classList.toggle("open"); $("landMenu").setAttribute("aria-expanded", String(o)); });
+  $("boardSize").addEventListener("click", () => { const f = $("board").classList.toggle("full"); $("boardSize").textContent = f ? "Smaller chart" : "Larger chart"; $("boardSize").setAttribute("aria-pressed", String(f)); ecoBoard && ecoBoard.set(...ecoBoard.axes()); state.ecoYr = 0; kick(); });
   $("landStory").addEventListener("click", () => { showLanding(false); showAbout(false); goStep(0); });
   $("landAtlas").addEventListener("click", () => { showLanding(false); showAbout(false); goStep(CHAPTERS.findIndex(c => c.id === "source")); });
   document.querySelectorAll(".tabs .mgb").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); const g = b.parentElement, was = g.classList.contains("open"); document.querySelectorAll(".tabs .mg").forEach(x => { x.classList.remove("open"); x.firstElementChild.setAttribute("aria-expanded", "false"); }); if (!was) { g.classList.add("open"); b.setAttribute("aria-expanded", "true"); } }));

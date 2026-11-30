@@ -95,3 +95,5 @@ export const GIK = { C: "#AA4499", S: "#D55E00", F: "#009E73", O: "#0072B2" };
 // from red (opposite) through white to blue (together), ColorBrewer RdBu ends.
 export const DECADE = { 1970: "#8b93a0", 1980: "#56B4E9", 1990: "#0072B2", 2000: "#009E73", 2010: "#E69F00", 2020: "#D55E00" };
 export const ECO = { bubble: "#006a4e", up: "#009E73", down: "#D55E00", farm: "#E69F00", industry: "#0072B2", services: "#AA4499", pos: "#2166ac", neg: "#b2182b", remit: "#D55E00", exports: "#0072B2", tour: "#009E73" };
+// industry sites, by what is made (Tableau 10, with darker steps where a tint would fade on the relief)
+export const INDK = { G: "#e15759", T: "#f28e2b", L: "#b07aa1", J: "#9c755f", P: "#d37295", S: "#4e79a7", C: "#79706e", F: "#59a14f", K: "#499894", O: "#1b1b1b", E: "#b6992d", Y: "#1f4e79", H: "#0b3954", Z: "#86bcb6", A: "#a0a0a0", B: "#c4a484" };

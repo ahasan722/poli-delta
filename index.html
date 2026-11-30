@@ -9,26 +9,32 @@
 <meta property="og:description" content="Ten districts carry 45% of the people living under 5 metres, all on the cyclone coast.">
 <meta property="og:image" content="notes/cover.jpg">
 <meta name="theme-color" content="#ffffff">
-<link rel="stylesheet" href="css/poli.css?v=18">
+<link rel="stylesheet" href="css/poli.css?v=19">
 <script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
 </head>
 <body>
 <a class="skip" href="#panel">Skip to the story</a>
 
 <section id="landing" aria-labelledby="landTitle" hidden>
-  <div class="l-wrap">
-    <div class="l-top"><span class="mark" aria-hidden="true">পলি</span><span class="l-name">Poli</span><span class="l-by">An atlas of Bangladesh · Abid Hasan, Dhaka</span></div>
+  <aside class="l-side">
+    <div class="l-brand"><span class="mark" aria-hidden="true">পলি</span><span><b>Poli</b><small>An atlas of Bangladesh</small></span><button type="button" class="l-menu" id="landMenu" aria-expanded="false" aria-controls="landNav">Menu</button></div>
+    <nav id="landNav" aria-label="Topics"></nav>
+    <div class="l-sidefoot">Abid Hasan, Dhaka<br><a href="https://github.com/ahasan722/poli-delta" target="_blank" rel="noopener">Data and code</a></div>
+  </aside>
+  <div class="l-main">
     <div class="l-hero">
       <div class="l-text">
+        <p class="l-kick">Rivers · storms · harvests · people · industry · names</p>
         <h1 id="landTitle">Bangladesh on one map</h1>
-        <p>Poli is the Bangla word for silt, the stuff the delta is made of. This atlas follows the country from its rivers and storms to its harvests, its people, its economy and the names of its places. Every figure comes with its source.</p>
+        <p>Poli is the Bangla word for silt, the stuff the delta is made of. This atlas follows the country from its rivers and storms to its harvests, its people, its factories and the names of its places. Every figure comes with its source.</p>
         <div class="l-cta"><button type="button" class="btn primary" id="landStory">Read the story<span data-icon="chevR" data-size="18"></span></button><button type="button" class="btn" id="landAtlas">Open the atlas</button></div>
         <p class="l-small">The story asks one question: where should Bangladesh defend first? It takes about five minutes.</p>
       </div>
-      <figure class="l-fig"><img src="notes/cover.jpg" alt="Districts of the coast shown as columns on the relief of the delta"><figcaption>Ten coastal districts hold 45% of everyone living below 5 metres.</figcaption></figure>
+      <figure class="l-fig"><img src="assets/land/hero.jpg" alt="Factories, mills and power plants of Bangladesh as coloured points on the relief of the delta" width="1200" height="760"><figcaption id="landHeroCap"></figcaption></figure>
     </div>
+    <h2 class="l-h">Six ways in</h2>
     <div class="l-grid" id="landGrid"></div>
-    <div class="l-foot"><span>Text, code and derived data under CC BY 4.0. Source data under their own licences.</span><a href="https://github.com/ahasan722/poli-delta" target="_blank" rel="noopener">Data and code</a></div>
+    <div class="l-foot"><span>Text, code and derived data under CC BY 4.0. Source data under their own licences.</span><span>Version 19 · 30 November 2026</span></div>
   </div>
 </section>
 <header class="top">
@@ -391,7 +397,7 @@
   </div>
 
   <div class="sec" data-sec="economy" hidden>
-    <div class="seg seg4" id="ecoSeg" role="tablist"><button type="button" data-e="growth" class="on">Growth</button><button type="button" data-e="remit">Remittances</button><button type="button" data-e="trade">Exports</button><button type="button" data-e="tourism">Tourism</button></div>
+    <div class="seg seg4 seg5" id="ecoSeg" role="tablist"><button type="button" data-e="growth" class="on">Growth</button><button type="button" data-e="industry">Industry</button><button type="button" data-e="remit">Remittances</button><button type="button" data-e="trade">Exports</button><button type="button" data-e="tourism">Tourism</button></div>
     <div class="bignum"><span id="ecoYear">2025</span><b id="ecoBig"></b><small id="ecoWhat"></small></div>
     <div class="epane" data-e="growth">
       <p id="ecoGrowthLede"></p>
@@ -399,6 +405,16 @@
       <div class="tsec">Where the output comes from <small>share of GDP</small></div><div class="fig" id="chEcoStack"></div>
       <div class="tsec">What moved together, year to year <small>1991 to 2025; blue together, red opposite</small></div><div class="fig" id="chEcoCorr"></div>
       <p class="note">Each square compares two measures by their change from one year to the next (rank correlation), so two things that both simply grew over fifty years do not count as linked. It shows what moved together, not what caused what.</p>
+    </div>
+    <div class="epane" data-e="industry" hidden>
+      <p id="indLede"></p>
+      <div class="chips" id="indChips"></div>
+      <div class="tsec">Six belts <small>press play for the tour, or pick one</small></div>
+      <div id="beltList"></div>
+      <div class="tsec" id="indBeltTitle">Sites by kind</div><div class="fig" id="chIndBelt"></div>
+      <div class="tsec">Garment and textile sites by district <small>the ten with most</small></div><div class="fig" id="chIndDist"></div>
+      <div class="tsec">Largest power plants <small>capacity as mapped</small></div><div id="plantList"></div>
+      <p class="note" id="indNote"></p>
     </div>
     <div class="epane" data-e="remit" hidden>
       <p id="ecoRemitLede"></p>
@@ -410,7 +426,7 @@
       <p id="ecoTradeLede"></p>
       <div class="tsec">Goods exported, US$ a year</div><div class="fig" id="chEcoExports"></div>
       <div class="tsec">Manufactures in goods exports, %</div><div class="fig" id="chEcoManuf"></div>
-      <p class="note">The World Bank series does not split garments from other manufactures. Garment exports and where the factories are need Export Promotion Bureau and factory-register figures, which are not on this page yet.</p>
+      <p class="note">The World Bank series does not split garments from other manufactures. The map behind shows the garment, textile and leather sites, export zones and ports drawn in OpenStreetMap around Dhaka; the Industry view has the rest of the country.</p>
     </div>
     <div class="epane" data-e="tourism" hidden>
       <p id="ecoTourLede"></p>
@@ -456,7 +472,7 @@
 <div id="stage" aria-label="Map of the Bengal delta. Drag to pan, scroll to zoom, right-drag to rotate in 3D.">
   <div class="loader" id="loader" role="status"><div class="lt">Loading the delta</div><div class="lbar"><i id="loadFill"></i></div><div class="lp" id="loadPct">0%</div></div>
 
-  <div id="board" aria-label="Bangladesh's economy through time"></div>
+  <div id="board" aria-label="Bangladesh's economy through time"><div id="boardIn"></div><button type="button" id="boardSize" aria-pressed="false">Larger chart</button></div>
   <div class="key" id="key" aria-label="Key"></div>
 
   <div class="controls" role="toolbar" aria-label="Map controls">
@@ -561,6 +577,7 @@
       <dt>Ground height</dt><dd>SRTM 90 m (CGIAR-CSI). ETOPO5 for the Bay and the land beyond the border.</dd>
       <dt>Rivers</dt><dd>HydroRIVERS v1.0, with long-term mean discharge; WDBII outside Bangladesh. Source to sea: each river traced through HydroRIVERS from the farthest point upstream; countries from Natural Earth.</dd>
       <dt>Economy</dt><dd>World Bank, World Development Indicators (updated 11 November 2026): GDP, growth, remittances, exports, shares of output, tourism, investment, inflation, 1972 to 2025.</dd>
+      <dt>Industry</dt><dd>OpenStreetMap contributors (ODbL), read on 30 November 2026 through the QLever endpoint of the University of Freiburg: power plants, works, industrial land and ports, and sites named as mills or factories. It is what volunteers have mapped so far, not a register of every factory.</dd>
       <dt>Place names</dt><dd>5,160 unions (BBS and OCHA, via geoBoundaries); wide rivers from OpenStreetMap 2017, coast from Natural Earth. Shares with Wilson 95% ranges and a permutation test.</dd>
       <dt>Products with a geographical indication</dt><dd>BUILD, Effective Utilization of Geographical Indication (2025), Annex 1, after the register of the Department of Patents, Designs and Trademarks: the 60 products registered by late 2025, by year of application.</dd>
       <dt>City corporations</dt><dd>BBS censuses 1991 to 2022, each city within its 2022 limits, as tabulated by citypopulation.de; counts as enumerated.</dd>
@@ -596,6 +613,6 @@
 <div class="sr" id="live" aria-live="polite"></div>
 
 <script src="lib/d3.min.js"></script>
-<script type="module" src="js/main.js?v=18"></script>
+<script type="module" src="js/main.js?v=19"></script>
 </body>
 </html>

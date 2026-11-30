@@ -3,7 +3,7 @@
 // A bubble (its area is the population) moves along its own trail as the year on the timeline changes; the trail is
 // coloured by decade so the eye can date every bend. The panel side: small charts for growth, remittances, exports
 // and tourism, and a table of what moved together from year to year.
-import { BASE, DECADE, ECO } from "./palette.js?v=18";
+import { BASE, DECADE, ECO } from "./palette.js?v=19";
 
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const f0 = d3.format(",.0f"), f1 = d3.format(".1f"), f2 = d3.format(".2f");
