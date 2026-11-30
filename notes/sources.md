@@ -138,3 +138,9 @@ Annotated list of the 25 most useful documents found (Oct 2026). Grade: A = peer
 - Rivers traced source to sea: HydroRIVERS v1.0, Asia (Lehner & Grill 2013), https://www.hydrosheds.org/products/hydrorivers . Method in `pipeline/make_source.py`. Lengths are along the traced path; flows are the dataset's modelled long-term means (1971 to 2000). Share of water from beyond the border: mean flow of the reaches that cross into Bangladesh from India or Myanmar (last crossing on each path) over the mean flow at the mouths.
 - Countries along each river: Natural Earth 1:50m admin 0, with Bangladesh taken from the district map.
 - City corporations, 1991 to 2022, within 2022 limits: BBS censuses as tabulated by citypopulation.de, one page per corporation (for example https://www.citypopulation.de/en/bangladesh/admin/dhaka/2625__dhaka_north ). Counts as enumerated. The 2022 figures agree with the BBS urban totals quoted elsewhere (Dhaka North 5,990,723 + Dhaka South 4,305,063 = 10,295,786).
+
+## v17: heritage
+
+- Union names and boundaries: geoBoundaries gbOpen BGD ADM4, after BBS and OCHA ROAP (CC BY 3.0 IGO), https://www.geoboundaries.org . Method and the list of endings in `pipeline/make_heritage.py`.
+- Open water: OpenStreetMap river areas (2017, `raw/water_osm_geomaps_2017`), and the sea south of 22.9 N from the Natural Earth 1:50m coast.
+- Products with a geographical indication: BUILD, "Effective Utilization of Geographical Indication" (November 2025), Annex 1, after the register of the Department of Patents, Designs and Trademarks, https://buildbd.org/wp-content/uploads/2025/11/GI_Policy_Paper-18.11.25-R.pdf . Sixty products with application dates. The count of 64 by June 2026 is from the Industries Minister's statement in Parliament as reported by UNB (22 June 2026); the four later products have no date in hand and are not mapped.

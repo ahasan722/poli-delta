@@ -1,3 +1,4 @@
 __pycache__/
 .ipynb_checkpoints/
 node_modules/
+raw/unions_geoboundaries_adm4/*.geojson

@@ -84,3 +84,8 @@ export const rgb01 = s => { const n = hex(s); return [(n >> 16 & 255) / 255, (n 
 export const RSYS = { Brahmaputra: "#0072B2", Ganges: "#D55E00", Meghna: "#AA4499", coast: "#009E73" };
 export const NATION = { Bangladesh: "#006a4e", India: "#f4a259", China: "#bc4b51", Bhutan: "#e9c46a", Nepal: "#8d99ae", Myanmar: "#8d99ae" };
 export const CITYC = { fill: "#E69F00", edge: "#8a4b00", text: "#3b2300" };
+
+// v17: what a place name's ending means (Okabe-Ito blue, vermillion, bluish green; a dark gold for the ground),
+// and the four kinds of product with a geographical indication (Paul Tol purple with the same three Okabe-Ito hues)
+export const NAMEK = { water: "#0072B2", market: "#D55E00", home: "#009E73", land: "#B8860B" };
+export const GIK = { C: "#AA4499", S: "#D55E00", F: "#009E73", O: "#0072B2" };

@@ -1,17 +1,20 @@
-// story.js  --  v16: the steps of the story.
+// story.js  --  v17: the steps of the story.
 // Each step frames a box of ground (view), sets the relief's uniforms (u) and layer opacities (layers),
 // and may own a timeline (time): a value that plays from `from` to `to` and can be scrubbed.
 //   view: { box: [W, S, E, N], pitch: degrees from straight down (0 = flat map), az: bearing of the camera
 //           from the box centre (180 = from the south, north up), top: km of relief to keep in frame }
 // In 2D every view is seen straight down with north up; pitch and az only apply in 3D.
 const U = (o = {}) => ({ uExag: 14, uSeaLevel: 0, uRiverGlow: 0.35, uFar: 0.55, uLowBand: 0, uSink: 0, uCoverMix: 0, uForest: 0, uWet: 0, uBuilt: 0, uLoss: 0, uCutOn: 0, uBathy: 0, ...o });
-const L = (o = {}) => ({ rivers: 0.35, riverLabels: 0, farRivers: 0.5, labels: 0.9, storms: 0, wind: 0, prisms: 0, ranks: 0, site: 0, borders: 0, grow: 0, year: 2025, flow: 0.25, junctions: 0, sanct: 0, grounds: 0, halda: 0, fishrun: 0, gauges: 0, erosion: 0, coastpts: 0, wetfill: 0, haors: 0, beels: 0, birds: 0, birdflow: 0, mangrove: 0, tea: 0, month: 0, transport: 0, rain: 0, popyear: 2022, health: 0, source: 0, srcprog: 1, cities: 0, cityyear: 2022, ...o });
+const L = (o = {}) => ({ rivers: 0.35, riverLabels: 0, farRivers: 0.5, labels: 0.9, storms: 0, wind: 0, prisms: 0, ranks: 0, site: 0, borders: 0, grow: 0, year: 2025, flow: 0.25, junctions: 0, sanct: 0, grounds: 0, halda: 0, fishrun: 0, gauges: 0, erosion: 0, coastpts: 0, wetfill: 0, haors: 0, beels: 0, birds: 0, birdflow: 0, mangrove: 0, tea: 0, month: 0, transport: 0, rain: 0, popyear: 2022, health: 0, source: 0, srcprog: 1, cities: 0, cityyear: 2022, names: 0, gi: 0, giyear: 7.99, ...o });
 const V = (box, pitch, az, top = 10) => ({ box, pitch, az, top });
 
 const WHOLE = [88.05, 20.75, 92.65, 26.6];
 const COAST = [88.6, 21.5, 92.4, 23.4];
 
 export const SITE = { name: "Beel Bhaina", lon: 89.23, lat: 22.95 };      // tidal river management, Keshabpur, Jashore
+
+// the years in which a product with a geographical indication was put forward; the timeline steps through these
+export const GIY = [2015, 2016, 2017, 2018, 2019, 2021, 2023, 2024];
 
 export const CHAPTERS = [
   { id: "cover", nav: "The question", view: V(WHOLE, 38, 196, 12), u: U(), layers: L({ borders: 0.5 }) },
@@ -55,4 +58,7 @@ export const CHAPTERS = [
     time: { key: "cityyear", label: "Year", from: 1991, to: 2022, dur: 9, ticks: [1991, 2001, 2011, 2022], fmt: v => { const y = Math.round(v); return y + ([1991, 2001, 2011, 2022].includes(y) ? " · census" : ""); }, tick: v => v } },
   { id: "health", section: "people", nav: "Health care", theme: "access", view: V([88.0, 20.6, 92.7, 26.7], 36, 192, 40), u: U({ uFar: 0.3, uRiverGlow: 0.2 }), layers: L({ prisms: 1, ranks: 1, rivers: 0.15, labels: 0, borders: 1, grow: 1, health: 1 }) },
   { id: "burden", section: "people", nav: "Burden in 2050", theme: "burden", view: V([88.0, 20.6, 92.7, 26.7], 36, 192, 40), u: U({ uFar: 0.3, uRiverGlow: 0.2 }), layers: L({ prisms: 1, ranks: 1, rivers: 0.15, labels: 0, borders: 1, grow: 1, health: 0.45 }) },
+  { id: "names", section: "heritage", nav: "Place names", view: V([88.0, 20.6, 92.7, 26.7], 22, 186, 8), u: U({ uFar: 0.35, uRiverGlow: 0.55 }), layers: L({ rivers: 0.75, flow: 0.4, labels: 0.3, borders: 0.25, names: 1 }) },
+  { id: "products", section: "heritage", nav: "Crafted and grown", view: V([88.0, 20.6, 92.7, 26.7], 22, 186, 8), u: U({ uFar: 0.3, uRiverGlow: 0.2 }), layers: L({ rivers: 0.25, labels: 0, borders: 0.9, gi: 1 }),
+    time: { key: "giyear", label: "Year", from: 0, to: 7.99, dur: 15, ticks: [0, 1, 2, 3, 4, 5, 6, 7], fmt: v => String(GIY[Math.min(7, Math.floor(v + 1e-6))]), tick: v => "'" + String(GIY[v]).slice(2) } },
 ];

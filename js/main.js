@@ -1,25 +1,26 @@
-// main.js  --  v16: one scene, one camera, two views of it.
+// main.js  --  v17: one scene, one camera, two views of it.
 // 2D is the same scene seen straight down with the relief flattened and the columns laid flat; 3D tilts the
 // camera, raises the ground and grows the columns, in that order. A single number (dimP, 0 = 2D, 1 = 3D)
 // runs the choreography, so the switch can be reversed or interrupted half way and never snaps.
 // Navigation is a stepper (buttons, keys, the wheel over the story panel); the wheel over the map zooms it.
 // Every step and selection lives in the URL, so the Back button and shared links work.
 import * as THREE from "three";
-import { buildTerrain, heightSampler, toScene, GRID, KM_PER_DEG_LAT, KM_PER_DEG_LON } from "./terrain.js?v=16";
-import { buildStorms, buildFarRivers, buildRivers, buildDistricts, buildPrisms, makeLabel, PLACES } from "./layers.js?v=16";
-import { CHAPTERS, SITE } from "./story.js?v=16";
-import { charts } from "./charts.js?v=16";
-import { cards } from "./cards.js?v=16";
-import { WindField, StormPlayer } from "./wind.js?v=16";
-import { BASE, SEV, sevHex, windHex, WIND, FLOOD, LOW, RIVER, ACCENT, DEPTH, CROP, CROP_NAME, REGION, REGION_ORDER, hex, WET, BIRD, FISHR, MANGROVE, TEA, SEASONCOL, ROAD, RAIL, RAIN, POPC, ACC, BURD, CARE, RSYS, NATION, CITYC } from "./palette.js?v=16";
-import { buildSource, updateSource, riverBox, drawSourceStrips, sourceCard, RGROUPS, buildCities, updateCities, drawCityBars, cityPop } from "./source.js?v=16";
-import { buildTransport, updateTransport } from "./transport.js?v=16";
-import { buildRain, drawRainYear, drawRainYears, rainHex } from "./rain.js?v=16";
-import { buildV12, updateV12, drawCalendar, drawTea, drawTeaOut, drawTigers, drawSundFish, inField, MONTH } from "./v12.js?v=16";
-import { buildWet, updateWet, wetAt, haorR, drawHaorDistricts, drawBirds, drawFishNational, drawFishSpecies, sparkKt } from "./wet.js?v=16";
-import { icon, hydrate, STEP_ICON } from "./icons.js?v=16";
-import { buildHealth, updateHealth, drawPopNat, modelTable, districtModelTable, drawCatch, popHex, accHex, burdHex, ACC_BR, M as Mfmt } from "./people.js?v=16";
-import { buildAtlas, updateAtlas, drawMerge, drawHilsa, drawHalda, drawClock, drawDecades, drawFloodYears, drawErosion, seasonOf, monthOf } from "./atlas.js?v=16";
+import { buildTerrain, heightSampler, toScene, GRID, KM_PER_DEG_LAT, KM_PER_DEG_LON } from "./terrain.js?v=17";
+import { buildStorms, buildFarRivers, buildRivers, buildDistricts, buildPrisms, makeLabel, PLACES } from "./layers.js?v=17";
+import { CHAPTERS, SITE, GIY } from "./story.js?v=17";
+import { charts } from "./charts.js?v=17";
+import { cards } from "./cards.js?v=17";
+import { WindField, StormPlayer } from "./wind.js?v=17";
+import { BASE, SEV, sevHex, windHex, WIND, FLOOD, LOW, RIVER, ACCENT, DEPTH, CROP, CROP_NAME, REGION, REGION_ORDER, hex, WET, BIRD, FISHR, MANGROVE, TEA, SEASONCOL, ROAD, RAIL, RAIN, POPC, ACC, BURD, CARE, RSYS, NATION, CITYC, NAMEK, GIK } from "./palette.js?v=17";
+import { buildNames, updateNames, buildGI, updateGI, namesList, drawNameTest, nameCard, drawGIYears, giList, GI_KIND, GI_ORDER } from "./heritage.js?v=17";
+import { buildSource, updateSource, riverBox, drawSourceStrips, sourceCard, RGROUPS, buildCities, updateCities, drawCityBars, cityPop } from "./source.js?v=17";
+import { buildTransport, updateTransport } from "./transport.js?v=17";
+import { buildRain, drawRainYear, drawRainYears, rainHex } from "./rain.js?v=17";
+import { buildV12, updateV12, drawCalendar, drawTea, drawTeaOut, drawTigers, drawSundFish, inField, MONTH } from "./v12.js?v=17";
+import { buildWet, updateWet, wetAt, haorR, drawHaorDistricts, drawBirds, drawFishNational, drawFishSpecies, sparkKt } from "./wet.js?v=17";
+import { icon, hydrate, STEP_ICON } from "./icons.js?v=17";
+import { buildHealth, updateHealth, drawPopNat, modelTable, districtModelTable, drawCatch, popHex, accHex, burdHex, ACC_BR, M as Mfmt } from "./people.js?v=17";
+import { buildAtlas, updateAtlas, drawMerge, drawHilsa, drawHalda, drawClock, drawDecades, drawFloodYears, drawErosion, seasonOf, monthOf } from "./atlas.js?v=17";
 
 const $ = id => document.getElementById(id);
 const stage = $("stage");
@@ -43,14 +44,14 @@ const DEFAULT_RULE = { theme: "rule", metric: "pop_le5", sevMin: 3, crop: "aman"
 const FOV = 26, DUR_DIM = 1.4;
 const state = {
   step: 0, lastStory: 0, dimTarget: 1, dimP: 0, pick: 0, hover: 0, storm: null, rule: { ...DEFAULT_RULE },
-  tl: { t: 0, playing: false, speed: 1, def: null }, ov: {}, season: "all", haz: "rain", srcSel: null, srcGrp: null, citySel: null, cityYr: 0, trMode: "all", fishTab: "hilsa", hk: "uhc", wetTab: "haors", trk: { q: "", k: 0, sort: -1, view: "list" }, hoverStorm: null, wetHover: null, about: false, renders: 0, frames: 0, frameTimes: [], ready: false, gl: true, sheetH: 0
+  tl: { t: 0, playing: false, speed: 1, def: null }, ov: {}, season: "all", haz: "rain", herSel: null, herFar: false, herT: -9, herFarT: -9, giKind: null, giYr: 0, srcSel: null, srcGrp: null, citySel: null, cityYr: 0, trMode: "all", fishTab: "hilsa", hk: "uhc", wetTab: "haors", trk: { q: "", k: 0, sort: -1, view: "list" }, hoverStorm: null, wetHover: null, about: false, renders: 0, frames: 0, frameTimes: [], ready: false, gl: true, sheetH: 0
 };
 const D = {};
-let srcG = null, cityG = null, srcCh = null, cityCh = null, healthG = null, popCh = null, atlasG = null, wetG = null, v12G = null, trG = null, rainL = null, rainCh = null, cal = null, eye = null, renderer, scene, camera, terrain, rivers, farRivers, labels, districts, prisms, ranks, storms, wind, player, site, sampleH;
+let nameG = null, giG = null, nameCh = null, giCh = null, srcG = null, cityG = null, srcCh = null, cityCh = null, healthG = null, popCh = null, atlasG = null, wetG = null, v12G = null, trG = null, rainL = null, rainCh = null, cal = null, eye = null, renderer, scene, camera, terrain, rivers, farRivers, labels, districts, prisms, ranks, storms, wind, player, site, sampleH;
 const cur = {};                       // the values on screen, eased toward the step's targets
 
 // ---- loading, with real progress ------------------------------------------------------------------
-let loaded = 0; const TOTAL = 17;
+let loaded = 0; const TOTAL = 18;
 const tick = x => { loaded += 1; $("loadFill").style.width = Math.round(loaded / TOTAL * 100) + "%"; $("loadPct").textContent = Math.round(loaded / TOTAL * 100) + "%"; return x; };
 const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(tick(i)); i.onerror = () => rej(new Error("could not load " + src)); i.src = src; });
 const loadJson = src => fetch(src).then(r => r.ok ? r.json() : null).catch(() => null).then(tick);
@@ -124,10 +125,10 @@ const stepPose = i => { const v = CHAPTERS[i].view; return state.dimTarget ? fit
 // ---- boot ------------------------------------------------------------------------------------------
 async function boot() {
   state.gl = hasGL();
-  const [hImg, mImg, cImg, cRGB, dImg, far, stormsJson, expo, riversJson, distJson, distGeo, impact, agri, atlas, wet, v12, v13, transport, rain, pop, source] = await Promise.all([
+  const [hImg, mImg, cImg, cRGB, dImg, far, stormsJson, expo, riversJson, distJson, distGeo, impact, agri, atlas, wet, v12, v13, transport, rain, pop, source, heritage] = await Promise.all([
     loadImg("data/height.png"), loadImg("data/mask.png"), loadImg("data/cover.png"), loadImg("data/cover_rgb.png"), loadImg("data/district_id.png"),
     loadJson("data/rivers_far.geojson"), loadJson("data/storms.json"), loadJson("data/exposure.json"), loadJson("data/rivers.json"),
-    loadJson("data/districts.json"), loadJson("data/districts.geojson"), loadJson("data/cyclones_impact.json"), loadJson("data/agri.json"), loadJson("data/atlas.json"), loadJson("data/wet.json"), loadJson("data/v12.json"), loadJson("data/v13.json"), loadJson("data/transport.json"), loadJson("data/rain.json"), loadJson("data/pop.json"), loadJson("data/source.json")
+    loadJson("data/districts.json"), loadJson("data/districts.geojson"), loadJson("data/cyclones_impact.json"), loadJson("data/agri.json"), loadJson("data/atlas.json"), loadJson("data/wet.json"), loadJson("data/v12.json"), loadJson("data/v13.json"), loadJson("data/transport.json"), loadJson("data/rain.json"), loadJson("data/pop.json"), loadJson("data/source.json"), loadJson("data/heritage.json")
   ]);
   try { await Promise.all(['500 20px "IBM Plex Sans"', '600 20px "IBM Plex Sans"', '500 20px "Newsreader"'].map(f => document.fonts.load(f))); } catch (e) {}
   tick();
@@ -140,7 +141,7 @@ async function boot() {
   ds.forEach(d => { const a = agri.districts[d.id]; const f = wet.fish[d.name]; if (a && f) for (const k in FK) a.crops[k] = f[FK[k]]; });
   for (const k in FK) agri.crop_years[k] = wet.fish_year;
   // v13: jute, maize, onion and garlic from the 2024 yearbook (2023-24); bagda and galda farms; ranks among the 64 for every crop
-  D.v12 = v12; D.v13 = v13; D.tr = transport; D.rain = rain; D.pop = pop; D.src = source;
+  D.v12 = v12; D.v13 = v13; D.tr = transport; D.rain = rain; D.pop = pop; D.src = source; D.her = heritage;
   for (const c of ["jute", "maize", "onion", "garlic"]) { ds.forEach(d => { const a = agri.districts[d.id]; if (a) a.crops[c] = v13.crops[c][d.name] || 0; }); agri.crop_years[c] = v13.year; agri.national[c] = v13.nat[c]; }
   ds.forEach(d => { const a = agri.districts[d.id]; if (a) { a.crops.fish_bagda = v13.shrimp.bagda[d.name] || 0; a.crops.fish_galda = v13.shrimp.galda[d.name] || 0; } }); agri.crop_years.fish_bagda = agri.crop_years.fish_galda = v13.year;
   for (const c of Object.keys(agri.national)) { const order = ds.filter(d => agri.districts[d.id]).sort((x, y) => (agri.districts[y.id].crops[c] || 0) - (agri.districts[x.id].crops[c] || 0)); order.forEach((d, i) => { const a = agri.districts[d.id]; a.crop_rank = a.crop_rank || {}; a.crop_rank[c] = i + 1; }); }
@@ -200,6 +201,7 @@ function buildScene({ hImg, mImg, cImg, cRGB, dImg, far, riversJson, distGeo }) 
   trG = buildTransport(D.tr, sampleH, 14); scene.add(trG);
   healthG = buildHealth(D.pop, sampleH); scene.add(healthG);
   srcG = buildSource(D.src, sampleH, 14); scene.add(srcG); cityG = buildCities(D.src, sampleH, 14); scene.add(cityG);
+  nameG = buildNames(D.her, sampleH, 14); scene.add(nameG); giG = buildGI(D.her, Object.fromEntries(D.districts.map(d => [d.name, d.centroid])), sampleH, 14); scene.add(giG);
   rainL = buildRain(D.rain, (lon, lat) => { const px = Math.min(D.idW - 1, Math.floor((lon - GRID.W) / (GRID.E - GRID.W) * D.idW)), py = Math.min(D.idH - 1, Math.floor((GRID.N - lat) / (GRID.N - GRID.S) * D.idH)); return D.idPix[(py * D.idW + px) * 4] > 0; }); scene.add(rainL);
   v12G = buildV12(D.v12, Object.fromEntries(D.districts.map(d => [d.name, d.centroid]))); Object.values(v12G).forEach(g => scene.add(g));
   // the eye of a storm being played: a ring as wide as its wind and a dot that follows the track
@@ -312,7 +314,7 @@ function stepUI(i) {
   showKey(ch.id);
   if (state.gl) renderer.domElement.style.cursor = "grab";
 }
-const SECNAME = { sundarbans: "Sundarbans", rivers: "Rivers", wetlands: "Wetlands", fish: "Fish", crops: "Crops", cyclones: "Cyclone tracker", hazards: "Floods and erosion", people: "People" };
+const SECNAME = { sundarbans: "Sundarbans", rivers: "Rivers", wetlands: "Wetlands", fish: "Fish", crops: "Crops", cyclones: "Cyclone tracker", hazards: "Floods and erosion", people: "People", heritage: "Heritage" };
 // a sliding underline under the active top tab
 function moveTabInk() { const ink = $("tabInk"); if (!ink) return; const on = document.querySelector(".tabs button.on"); if (!on || !on.offsetParent) { ink.style.opacity = 0; return; }
   ink.style.opacity = 1; ink.style.transform = `translateX(${on.offsetLeft}px)`; ink.style.width = on.offsetWidth + "px"; }
@@ -382,7 +384,7 @@ function frame(now) {
   applyOffset(camera, off); pose(camera, cam);
   const vw = view(cam); $("needle").style.transform = `rotate(${(180 - vw.az).toFixed(1)}deg)`;
   // continuous animations that need frames
-  const live = (v.wind > 0.01) || (v.site > 0.01) || state.storm || v.junctions > 0.05 || v.fishrun > 0.05 || v.coastpts > 0.05 || v.birdflow > 0.05 || v.beels > 0.05 || v.birds > 0.05 || v.transport > 0.05 || v.rain > 0.05 || v.health > 0.05 || v.source > 0.05 || v.cities > 0.05 || (v.flow > 0.5 && v.rivers > 0.3) || (v.uSeaLevel > 0.01 || v.uBathy > 0.01);
+  const live = (v.wind > 0.01) || (v.site > 0.01) || state.storm || v.junctions > 0.05 || v.fishrun > 0.05 || v.coastpts > 0.05 || v.birdflow > 0.05 || v.beels > 0.05 || v.birds > 0.05 || v.transport > 0.05 || v.rain > 0.05 || v.health > 0.05 || v.source > 0.05 || v.cities > 0.05 || v.names > 0.05 || v.gi > 0.05 || (v.flow > 0.5 && v.rivers > 0.3) || (v.uSeaLevel > 0.01 || v.uBathy > 0.01);
   if (!(moving || live || interacting || need > 0)) { lastFrame = now; return; }
   need = Math.max(0, need - 1);
   scene.fog.near = cam.d * 1.2; scene.fog.far = cam.d * 3.2;
@@ -391,7 +393,7 @@ function frame(now) {
   for (const key of ["uSeaLevel", "uRiverGlow", "uFar", "uLowBand", "uSink", "uCoverMix", "uForest", "uWet", "uBuilt", "uLoss", "uBathy"]) U[key].value = v[key];
   U.uExag.value = v.uExag * eExag; U.uCutOn.value = 0; U.uTime.value = time;
   // the overlays were built at 14x; they follow the relief as it rises and lies down
-  const ys = Math.max(0.03, eExag * v.uExag / 14); [rivers, farRivers, districts, storms, wind.mesh, labels, site, ...Object.values(atlasG), ...Object.values(wetG), ...Object.values(v12G), trG, healthG, srcG, cityG].forEach(g => g.scale.y = ys);
+  const ys = Math.max(0.03, eExag * v.uExag / 14); [rivers, farRivers, districts, storms, wind.mesh, labels, site, ...Object.values(atlasG), ...Object.values(wetG), ...Object.values(v12G), trG, healthG, srcG, cityG, nameG, giG].forEach(g => g.scale.y = ys);
   // labels step back while the camera flies or the view changes dimension
   const lf = (1 - smoothstep(0, 0.12, P) * smoothstep(1, 0.88, P)) * (1 - 0.85 * fl);
   rivers.children.forEach(o => { if (o.material.uniforms) { o.material.uniforms.uOpacity.value = (o.name === "major" ? 0.9 : 0.45) * v.rivers; o.material.uniforms.uTime.value = time; o.material.uniforms.uFlow.value = v.flow; } else o.material.opacity = v.riverLabels * lf; });
@@ -408,8 +410,9 @@ function frame(now) {
   updateTransport(trG, v.transport || 0, lf, time, sc, CHAPTERS[state.step].id === "transport" ? state.trMode : "all");
   updateHealth(healthG, v.health || 0, time, CHAPTERS[state.step].id === "health" ? state.hk : "all");
   updateSource(srcG, v.source || 0, lf, time, sc, v.srcprog ?? 1, state.srcSel, state.srcGrp); updateCities(cityG, v.cities || 0, lf, time, D.src.city_years, v.cityyear || 2022, state.citySel); cityTick(v);
+  updateNames(nameG, v.names || 0, lf, time, state.herSel, state.herFar, state.herT, state.herFarT); updateGI(giG, v.gi || 0, lf, time, sc, v.giyear ?? 7.99, GIY, state.giKind); giTick(v);
   const fit = s => { if (s.isSprite && s.userData.base) s.scale.set(s.userData.base.w * sc, s.userData.base.h * sc, 1); };
-  Object.values(atlasG).forEach(g => g.visible && g.children.forEach(fit)); Object.values(wetG).forEach(g => g.visible && g.children.forEach(fit)); Object.values(v12G).forEach(g => g.visible && g.children.forEach(fit)); if (trG.visible) trG.children.forEach(fit); if (srcG.visible) srcG.children.forEach(fit); if (cityG.visible) cityG.children.forEach(fit); labels.children.forEach(fit); rivers.children.forEach(fit); ranks.children.forEach(fit); site.children.forEach(fit); storms.children.forEach(s => { if (s.userData.isStormLabel) fit(s); });
+  Object.values(atlasG).forEach(g => g.visible && g.children.forEach(fit)); Object.values(wetG).forEach(g => g.visible && g.children.forEach(fit)); Object.values(v12G).forEach(g => g.visible && g.children.forEach(fit)); if (trG.visible) trG.children.forEach(fit); if (srcG.visible) srcG.children.forEach(fit); if (cityG.visible) cityG.children.forEach(fit); if (nameG.visible) nameG.children.forEach(fit); if (giG.visible) giG.children.forEach(fit); labels.children.forEach(fit); rivers.children.forEach(fit); ranks.children.forEach(fit); site.children.forEach(fit); storms.children.forEach(s => { if (s.userData.isStormLabel) fit(s); });
   if (state.storm && state.tl.def) { const s = player.storm; const n = s.pts.length; player.t = player.t0 + state.tl.t * (n - 1 - player.t0); syncTimeline(); }
   player.step(); wind.step();
   renderer.render(scene, camera); state.renders += 1; status(vw);
@@ -488,6 +491,8 @@ const KEYS = {
   priority: sevKey("fewer than 3"),
   rivers: [["", "Rivers"], ["l:" + RIVER.strong, "moving with their flow"], ["#111827", "junction"]],
   source: [["", "How each river reaches the sea"], ["l:" + RSYS.Brahmaputra, "through the Jamuna"], ["l:" + RSYS.Ganges, "through the Padma"], ["l:" + RSYS.Meghna, "through the Meghna"], ["l:" + RSYS.coast, "on its own"], ["o:" + BASE.text, "source"]],
+  names: [["", "What the ending of the name means"], [NAMEK.water, "water: char, khali, chhari"], [NAMEK.market, "trade: ganj, hat, bazar"], [NAMEK.home, "a settlement: pur, nagar, gram, gaon, para, bari"], [NAMEK.land, "the ground: danga, abad"]],
+  products: [["", "Products with a geographical indication"], ...GI_ORDER.map(k => [GIK[k], GI_KIND[k].toLowerCase()]), ["o:" + BASE.text, "ring: put forward this year"]],
   cities: [["", "City corporations"], [CITYC.fill, "disc: people at the year shown"], ["o:" + BASE.ink, "ring: people in 1991"]],
   fish: [["", "Fish"], ["l:#CC79A7", "hilsa sanctuary"], ["l:#E69F00", "Halda river"], ["#0072B2", "fishing ground"], ["#1f2937", "hilsa moving upriver"]],
   cyclones: [["", "Peak wind on the track"], ["l:" + WIND.major, "96 kt and more"], ["l:" + WIND.hurricane, "64–95 kt"], ["l:" + WIND.gale, "34–63 kt"]],
@@ -886,6 +891,9 @@ function openSection(ch) {
   const A = D.atlas; if (!A) return;
   if (ch.section === "rivers") { document.querySelectorAll("#rivSeg button").forEach(b => b.classList.toggle("on", b.dataset.r === ch.id)); document.querySelectorAll(".rpane").forEach(p => p.hidden = p.dataset.r !== ch.id); }
   if (ch.id === "rivers") drawMerge($("chMerge"), A);
+  if (ch.section === "heritage") { document.querySelectorAll("#herSeg button").forEach(b => b.classList.toggle("on", b.dataset.g === ch.id)); document.querySelectorAll(".gpane").forEach(p => p.hidden = p.dataset.g !== ch.id);
+    if (ch.id === "names") { nameCh = drawNameTest($("chNames"), D.her, state, pickName); state.herT = performance.now() / 1000; syncNames(); }
+    if (ch.id === "products") { giCh = drawGIYears($("chGI"), D.her, y => { state.tl.t = (GIY.indexOf(y) + 0.5) / 7.99; state.tl.playing = false; syncTimeline(); kick(); }); state.giYr = 0; } }
   if (ch.id === "source") { srcCh = drawSourceStrips($("chSource"), D.src, state, pickRiver); syncSrc(); }
   if (ch.id === "transport") { drawBridges($("chBridges")); showTrMode(state.trMode); }
   if (ch.id === "fish") showFish(state.fishTab === "district" ? "hilsa" : state.fishTab);
@@ -962,6 +970,18 @@ function seasonTick(v) {
   const id = CHAPTERS[state.step].id; if (!((id === "seasons" && state.rule.theme === "season") || (id === "rain" && state.rule.theme === "rain"))) return;
   const mv = clamp(v.month || 0, 0, 11.999); (id === "rain" ? rainCh : cal)?.move(mv);
   const m = Math.floor(mv); if (state.rule.month !== m) { state.rule.month = m; applyRule(); if (id === "rain") rainText(m); }
+}
+// ---- heritage: names and products ------------------------------------------------------------------------------
+function syncNames() {
+  document.querySelectorAll("#herList .hrow").forEach(r => r.classList.toggle("on", r.dataset.k === state.herSel)); nameCh?.mark(state.herSel);
+  $("herFar").disabled = !state.herSel; $("herFar").setAttribute("aria-pressed", String(!!(state.herSel && state.herFar))); $("herCard").innerHTML = nameCard(D.her, state.herSel, state.herFar); kick();
+}
+function pickName(k) { state.herSel = state.herSel === k ? null : k; state.herFar = false; state.herT = performance.now() / 1000; syncNames(); if (state.herSel) $("live").textContent = `Names ending in ${state.herSel}`; }
+function giTick(v) {
+  if (CHAPTERS[state.step].id !== "products") return; const yr = GIY[clamp(Math.floor((v.giyear ?? 7.99) + 1e-6), 0, GIY.length - 1)];
+  if (state.giYr !== yr) { state.giYr = yr; const H = D.her, cur = H.gi.filter(g => g.y === yr).length, upto = H.gi.filter(g => g.y <= yr).length;
+    $("giYear").textContent = yr; $("giN").textContent = cur + (cur === 1 ? " product" : " products"); $("giWhat").textContent = `put forward that year · ${upto} of ${H.gi.length} so far`;
+    $("giYr2").textContent = yr; $("giList").innerHTML = giList(H, yr, state.giKind); giCh?.move(yr); }
 }
 // ---- source to sea, and the city corporations ------------------------------------------------------------------
 function flyBox(box, pitch = 22, az = 180) { if (!state.gl) return; const p = fitView({ box, top: 8, pitch, az }, state.dimTarget ? pitch : 0, state.dimTarget ? az : 180); p.pitch = pitch; p.az = az; flyTo(p); }
@@ -1102,6 +1122,12 @@ function bindSections() {
   { let km = 0; D.tr.rails.forEach(l => { for (let i = 0; i < l.length - 1; i++) km += Math.hypot((l[i + 1][0] - l[i][0]) * 102.5, (l[i + 1][1] - l[i][1]) * 110.8); });
     $("railLede").textContent = `About ${fmt(Math.round(km / 10) * 10)} km of main and branch line as drawn in OpenStreetMap (a double track drawn as two lines counts twice). The white dashes are the classic map sign for a railway; the yellow blocks are not real trains, they show the line is running. Junctions are where lines leave in three or more directions.`; }
   document.querySelectorAll("#rivSeg button").forEach(b => b.addEventListener("click", () => goStep(CHAPTERS.findIndex(c => c.id === b.dataset.r))));
+  document.querySelectorAll("#herSeg button").forEach(b => b.addEventListener("click", () => goStep(CHAPTERS.findIndex(c => c.id === b.dataset.g))));
+  { const H = D.her; $("herList").innerHTML = namesList(H); $("herList").querySelectorAll(".hrow").forEach(r => r.addEventListener("click", () => pickName(r.dataset.k)));
+    $("herFar").addEventListener("click", () => { if (!state.herSel) return; state.herFar = !state.herFar; state.herFarT = performance.now() / 1000; syncNames(); });
+    $("giKind").innerHTML = `<button type="button" class="chip on">All 60</button>` + GI_ORDER.map(k => `<button type="button" class="chip" data-k="${k}"><i class="dot" style="background:${GIK[k]}"></i>${GI_KIND[k]} <small>${H.gi.filter(g => g.k === k).length}</small></button>`).join("");
+    $("giKind").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { state.giKind = b.dataset.k && state.giKind !== b.dataset.k ? b.dataset.k : null; $("giKind").querySelectorAll("button").forEach(x => x.classList.toggle("on", (x.dataset.k || null) === state.giKind)); $("giList").innerHTML = giList(H, state.giYr, state.giKind); kick(); }));
+    $("srcNames").textContent = H.src.names; $("srcGI").textContent = H.src.gi; }
   { const S = D.src, F = S.facts; $("srcN").textContent = S.rivers.length;
     $("srcLede").innerHTML = `Of the water Bangladesh's rivers carry to the sea, <b>${Math.round(F.in_cms / F.out_cms * 100)}%</b> comes in from beyond the border, and the country is <b>${Math.round(F.bd_km2_in_basin / F.basin_km2 * 100)}%</b> of the ${(F.basin_km2 / 1e6).toFixed(2)} million km² that drain through it. Press play to let every river down from its source, or pick one to follow.`;
     $("srcGrp").innerHTML = `<button type="button" class="chip on">All ${S.rivers.length}</button>` + RGROUPS.map(([g, t]) => `<button type="button" class="chip" data-g="${g}"><i class="dot" style="background:${RSYS[g]}"></i>${t[0].toUpperCase() + t.slice(1)} <small>${S.rivers.filter(r => r.grp === g).length}</small></button>`).join("");
@@ -1158,7 +1184,7 @@ function bindSections() {
   $("gList").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { const g = F.grounds[+b.dataset.i]; flyToPlace((g.box[0] + g.box[2]) / 2, (g.box[1] + g.box[3]) / 2, 0.7, 36); }));
   $("srcGround").textContent = F.grounds_src + ".";
   // crops
-  $("secCropSeg").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { $("secCropSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  $("secCropSeg").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { if (b.dataset.go) { goStep(CHAPTERS.findIndex(c => c.id === b.dataset.go)); return; } $("secCropSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
     setRule(b.dataset.t ? { theme: "landscape" } : { theme: "crop", crop: b.dataset.c }); renderSecRank(); }));
   // hazards
   document.querySelectorAll("#hazSeg button").forEach(b => b.addEventListener("click", () => goStep(CHAPTERS.findIndex(c => c.id === b.dataset.h))));
