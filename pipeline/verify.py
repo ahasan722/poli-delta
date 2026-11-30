@@ -225,7 +225,8 @@ async def main():
         await pg.click("#herList .hrow[data-k='char']"); await pg.wait_for_timeout(700); await pg.click("#herFar"); await pg.wait_for_timeout(500)
         hc = await pg.evaluate("document.querySelector('#herCard .rc-h b')?.textContent + '|' + __poli.state.herSel + '|' + __poli.state.herFar + '|' + document.querySelector('#herCard .stats3 b').textContent")
         check(hc == "-char|char|true|178", f"Heritage: picking an ending opens its card and the switch keeps the far ones ({hc})")
-        await pg.click("#herSeg button[data-g='products']"); await settle(pg, 800, 40000)
+        await pg.click("#herSeg button[data-g='products']"); await pg.wait_for_timeout(2500)
+        await pg.evaluate("document.getElementById('timeline').classList.contains('playing') && document.getElementById('playBtn').click()")   # the timeline plays for 15 s: pause it
         gv = json.loads(await pg.evaluate("JSON.stringify({bars: document.querySelectorAll('#chGI rect.seg').length, chips: document.querySelectorAll('#giKind button').length, tl: !document.getElementById('timeline').hidden, n: __poli.D ? __poli.D.her.gi.length : 60})"))
         check(gv["bars"] >= 15 and gv["chips"] == 5 and gv["tl"] and gv["n"] == 60, f"Heritage products: {gv['bars']} bar segments, {gv['chips']} chips, timeline {gv['tl']}, {gv['n']} products")
         await pg.click("#modeRivers"); await settle(pg, 800, 40000)
