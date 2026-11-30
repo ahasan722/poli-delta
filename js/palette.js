@@ -89,3 +89,9 @@ export const CITYC = { fill: "#E69F00", edge: "#8a4b00", text: "#3b2300" };
 // and the four kinds of product with a geographical indication (Paul Tol purple with the same three Okabe-Ito hues)
 export const NAMEK = { water: "#0072B2", market: "#D55E00", home: "#009E73", land: "#B8860B" };
 export const GIK = { C: "#AA4499", S: "#D55E00", F: "#009E73", O: "#0072B2" };
+
+// v18: the economy board. The trail is coloured by decade (a grey for the 1970s, then ColorBrewer and Okabe-Ito hues that
+// stay apart for colour-blind readers); bars rise in bluish green and fall in vermillion; the correlation table runs
+// from red (opposite) through white to blue (together), ColorBrewer RdBu ends.
+export const DECADE = { 1970: "#8b93a0", 1980: "#56B4E9", 1990: "#0072B2", 2000: "#009E73", 2010: "#E69F00", 2020: "#D55E00" };
+export const ECO = { bubble: "#006a4e", up: "#009E73", down: "#D55E00", farm: "#E69F00", industry: "#0072B2", services: "#AA4499", pos: "#2166ac", neg: "#b2182b", remit: "#D55E00", exports: "#0072B2", tour: "#009E73" };

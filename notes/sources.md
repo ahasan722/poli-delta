@@ -144,3 +144,9 @@ Annotated list of the 25 most useful documents found (Oct 2026). Grade: A = peer
 - Union names and boundaries: geoBoundaries gbOpen BGD ADM4, after BBS and OCHA ROAP (CC BY 3.0 IGO), https://www.geoboundaries.org . Method and the list of endings in `pipeline/make_heritage.py`.
 - Open water: OpenStreetMap river areas (2017, `raw/water_osm_geomaps_2017`), and the sea south of 22.9 N from the Natural Earth 1:50m coast.
 - Products with a geographical indication: BUILD, "Effective Utilization of Geographical Indication" (November 2025), Annex 1, after the register of the Department of Patents, Designs and Trademarks, https://buildbd.org/wp-content/uploads/2025/11/GI_Policy_Paper-18.11.25-R.pdf . Sixty products with application dates. The count of 64 by June 2026 is from the Industries Minister's statement in Parliament as reported by UNB (22 June 2026); the four later products have no date in hand and are not mapped.
+
+## v18: economy
+
+- National series, 1972 to 2025: World Bank, World Development Indicators (CC BY 4.0), https://data.worldbank.org/country/bangladesh . Nineteen indicators, listed with their codes in `pipeline/make_economy.py`; the values as read are in `raw/economy_wdi/`.
+- "Move together" grid: Spearman rank correlation of the year-to-year changes of each pair of series, over the years both have. It describes association in one country's history, not cause.
+- The moving chart follows the form of Gapminder's bubble chart (https://www.gapminder.org/tools/), with one country followed through time instead of many countries compared.

@@ -30,6 +30,17 @@ async def settle(pg, ms=1500, limit=30000):
     await pg.wait_for_function("(() => { const P = __poli; return !P.flight && P.state.dimP === P.state.dimTarget && !P.state.tl.playing; })()", timeout=limit)
     await pg.wait_for_timeout(ms)
 
+def tame(pg):
+    """Skip the landing page after a load, and click menu items that sit inside a dropdown."""
+    g, c = pg.goto, pg.click
+    async def goto(url, **k):
+        r = await g(url, **k); await pg.wait_for_function("window.__poli && __poli.state.ready", timeout=90000)
+        await pg.evaluate("document.body.classList.contains('landing-open') && document.getElementById('landAtlas') && __poli.landing(false)"); return r
+    async def click(sel, **k):
+        if sel.startswith("#mode"): return await pg.evaluate("s => document.querySelector(s).click()", sel)
+        return await c(sel, **k)
+    pg.goto, pg.click = goto, click; return pg
+
 async def open_search(pg):
     if not await pg.evaluate("document.body.classList.contains('searching')"): await pg.click("#searchToggle")
     await pg.click("#search")
@@ -38,7 +49,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=ARGS)
         ctx = await b.new_context(viewport={"width": 1440, "height": 860}, permissions=["clipboard-read", "clipboard-write"])
-        pg = await ctx.new_page(); errs = []
+        pg = tame(await ctx.new_page()); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
         await pg.goto(URL); await pg.wait_for_function("window.__poli && __poli.state.ready", timeout=90000)
         check(await pg.evaluate("getComputedStyle(document.getElementById('loader')).opacity") is not None, "loader shown with progress, then hidden")
@@ -365,28 +376,47 @@ async def main():
         await ctx.close()
 
         # ---- deep link
-        ctx = await b.new_context(viewport={"width": 1440, "height": 860}); pg = await ctx.new_page(); e2 = []; pg.on("pageerror", lambda e: e2.append(str(e)))
+        ctx = await b.new_context(viewport={"width": 1440, "height": 860}); pg = tame(await ctx.new_page()); e2 = []; pg.on("pageerror", lambda e: e2.append(str(e)))
         await pg.goto(URL + "#step=11&mode=2d&id=khulna"); await pg.wait_for_function("window.__poli && __poli.state.ready", timeout=90000); await settle(pg, 1500, 60000)
         dl = json.loads(await pg.evaluate("JSON.stringify({step: __poli.state.step, dim: __poli.state.dimTarget, pick: __poli.state.pick && __poli.data.byId[__poli.state.pick].name, sheet: document.getElementById('focus').classList.contains('on')})"))
         check(dl == {"step": 10, "dim": 0, "pick": "Khulna", "sheet": True}, f"deep link restores step, mode and selection: {dl}")
         await pg.screenshot(path=str(OUT / "v7-2d-sheet.png")); check(not e2, f"deep link errors: {e2[:2]}"); await ctx.close()
 
         # ---- reduced motion
-        ctx = await b.new_context(viewport={"width": 1440, "height": 860}, reduced_motion="reduce"); pg = await ctx.new_page()
+        ctx = await b.new_context(viewport={"width": 1440, "height": 860}, reduced_motion="reduce"); pg = tame(await ctx.new_page())
         await pg.goto(URL); await pg.wait_for_function("window.__poli && __poli.state.ready", timeout=90000); await pg.wait_for_timeout(1500)
         await pg.keyboard.press("2"); r = await pg.evaluate("[__poli.state.dimP]"); await pg.evaluate("__poli.go('sea')"); r2 = await pg.evaluate("[!!__poli.flight, __poli.state.tl.t, __poli.state.tl.playing]")
         check(r[0] == 0 and r2 == [False, 1, False], f"reduced motion: instant switch and jumps, no flights, timelines shown complete ({r}, {r2})"); await ctx.close()
 
         # ---- no WebGL
-        ctx = await b.new_context(viewport={"width": 1280, "height": 800}); pg = await ctx.new_page(); e3 = []; pg.on("pageerror", lambda e: e3.append(str(e)))
+        ctx = await b.new_context(viewport={"width": 1280, "height": 800}); pg = tame(await ctx.new_page()); e3 = []; pg.on("pageerror", lambda e: e3.append(str(e)))
         await pg.goto(URL + "?nogl=1"); await pg.wait_for_function("window.__poli && __poli.state.ready", timeout=60000); await pg.wait_for_timeout(800)
         n = await pg.evaluate("document.querySelectorAll('svg.fallback path').length"); await pg.click("#modeExplore"); await pg.wait_for_timeout(300)
         await pg.evaluate("document.querySelectorAll('svg.fallback path')[5].dispatchEvent(new MouseEvent('click', {bubbles: true}))"); await pg.wait_for_timeout(400)
         check(n == 64 and await pg.evaluate("document.getElementById('focus').classList.contains('on')") and not e3, f"without WebGL: flat SVG map of {n} districts, clickable, no errors {e3[:1]}")
         await pg.screenshot(path=str(OUT / "v7-fallback.png")); await ctx.close()
 
+        # ---- v18: landing page, grouped menu, economy
+        ctx = await b.new_context(viewport={"width": 1440, "height": 860}); pg = await ctx.new_page(); e5 = []; pg.on("pageerror", lambda e: e5.append(str(e)))
+        await pg.goto(URL); await pg.wait_for_function("window.__poli && __poli.state.ready", timeout=90000); await pg.wait_for_timeout(800)
+        L = await pg.evaluate("[!document.getElementById('landing').hidden, document.querySelectorAll('#landGrid button').length, document.querySelectorAll('.mg').length]")
+        check(L[0] and L[1] >= 12 and L[2] == 4, f"landing page opens on a plain visit, {L[1]} topic links, {L[2]} menu groups")
+        await pg.click("#landGrid button[data-go='growth']"); await pg.wait_for_timeout(1500); await pg.evaluate("__poli.state.tl.playing = false"); await pg.wait_for_timeout(300)
+        E = await pg.evaluate("[document.getElementById('landing').hidden, document.body.dataset.sec, document.querySelectorAll('#board svg circle').length, getComputedStyle(document.getElementById('board')).display, document.querySelectorAll('#chEcoGrowth svg rect').length, document.querySelectorAll('#chEcoCorr svg rect').length]")
+        check(E[0] and E[1] == "economy" and E[2] > 5 and E[3] == "flex" and E[4] > 40 and E[5] > 20, f"economy: board drawn with the trail, growth bars and the correlation grid ({E})")
+        await pg.select_option("#bY", "remit_gdp"); await pg.wait_for_timeout(400)
+        check("Remittances" in await pg.evaluate("document.querySelector('#board svg').getAttribute('aria-label')"), "economy: changing the vertical measure redraws the chart")
+        for k in ("remit", "trade", "tourism"):
+            await pg.click(f"#ecoSeg button[data-e='{k}']"); await pg.wait_for_timeout(1200); await pg.evaluate("__poli.state.tl.playing = false")
+            ok = await pg.evaluate("[...document.querySelectorAll('.epane:not([hidden]) [id^=chEco] svg')].every(s => s.children.length > 3) && document.querySelectorAll('.epane:not([hidden]) [id^=chEco] svg').length")
+            check(ok, f"economy: {k} pane charts drawn ({ok})")
+        await pg.evaluate("document.getElementById('modeRivers').click()"); await pg.wait_for_timeout(1500)
+        check(await pg.evaluate("getComputedStyle(document.getElementById('board')).display") == "none" and await pg.evaluate("document.body.dataset.sec") != "economy", "leaving the economy hides the board and returns the map")
+        await pg.click("#brand"); await pg.wait_for_timeout(300); check(not await pg.evaluate("document.getElementById('landing').hidden"), "the brand mark returns to the landing page")
+        await pg.keyboard.press("Escape"); check(await pg.evaluate("document.getElementById('landing').hidden") and not e5, f"Escape closes the landing page, no errors {e5[:2]}"); await ctx.close()
+
         # ---- phone
-        ctx = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True); pg = await ctx.new_page(); e4 = []; pg.on("pageerror", lambda e: e4.append(str(e)))
+        ctx = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True); pg = tame(await ctx.new_page()); e4 = []; pg.on("pageerror", lambda e: e4.append(str(e)))
         await pg.goto(URL + "#step=8"); await pg.wait_for_function("window.__poli && __poli.state.ready", timeout=90000); await settle(pg, 2000, 60000)
         check(await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), "phone: no sideways scroll")
         sh = await pg.evaluate("[document.getElementById('panel').getBoundingClientRect().height, getComputedStyle(document.documentElement).getPropertyValue('--sheet')]")

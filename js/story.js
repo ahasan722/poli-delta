@@ -1,11 +1,11 @@
-// story.js  --  v17: the steps of the story.
+// story.js  --  v18: the steps of the story.
 // Each step frames a box of ground (view), sets the relief's uniforms (u) and layer opacities (layers),
 // and may own a timeline (time): a value that plays from `from` to `to` and can be scrubbed.
 //   view: { box: [W, S, E, N], pitch: degrees from straight down (0 = flat map), az: bearing of the camera
 //           from the box centre (180 = from the south, north up), top: km of relief to keep in frame }
 // In 2D every view is seen straight down with north up; pitch and az only apply in 3D.
 const U = (o = {}) => ({ uExag: 14, uSeaLevel: 0, uRiverGlow: 0.35, uFar: 0.55, uLowBand: 0, uSink: 0, uCoverMix: 0, uForest: 0, uWet: 0, uBuilt: 0, uLoss: 0, uCutOn: 0, uBathy: 0, ...o });
-const L = (o = {}) => ({ rivers: 0.35, riverLabels: 0, farRivers: 0.5, labels: 0.9, storms: 0, wind: 0, prisms: 0, ranks: 0, site: 0, borders: 0, grow: 0, year: 2025, flow: 0.25, junctions: 0, sanct: 0, grounds: 0, halda: 0, fishrun: 0, gauges: 0, erosion: 0, coastpts: 0, wetfill: 0, haors: 0, beels: 0, birds: 0, birdflow: 0, mangrove: 0, tea: 0, month: 0, transport: 0, rain: 0, popyear: 2022, health: 0, source: 0, srcprog: 1, cities: 0, cityyear: 2022, names: 0, gi: 0, giyear: 7.99, ...o });
+const L = (o = {}) => ({ rivers: 0.35, riverLabels: 0, farRivers: 0.5, labels: 0.9, storms: 0, wind: 0, prisms: 0, ranks: 0, site: 0, borders: 0, grow: 0, year: 2025, flow: 0.25, junctions: 0, sanct: 0, grounds: 0, halda: 0, fishrun: 0, gauges: 0, erosion: 0, coastpts: 0, wetfill: 0, haors: 0, beels: 0, birds: 0, birdflow: 0, mangrove: 0, tea: 0, month: 0, transport: 0, rain: 0, popyear: 2022, health: 0, source: 0, srcprog: 1, cities: 0, cityyear: 2022, names: 0, gi: 0, giyear: 7.99, ecoyear: 2025, ...o });
 const V = (box, pitch, az, top = 10) => ({ box, pitch, az, top });
 
 const WHOLE = [88.05, 20.75, 92.65, 26.6];
@@ -61,4 +61,8 @@ export const CHAPTERS = [
   { id: "names", section: "heritage", nav: "Place names", view: V([88.0, 20.6, 92.7, 26.7], 22, 186, 8), u: U({ uFar: 0.35, uRiverGlow: 0.55 }), layers: L({ rivers: 0.75, flow: 0.4, labels: 0.3, borders: 0.25, names: 1 }) },
   { id: "products", section: "heritage", nav: "Crafted and grown", view: V([88.0, 20.6, 92.7, 26.7], 22, 186, 8), u: U({ uFar: 0.3, uRiverGlow: 0.2 }), layers: L({ rivers: 0.25, labels: 0, borders: 0.9, gi: 1 }),
     time: { key: "giyear", label: "Year", from: 0, to: 7.99, dur: 15, ticks: [0, 1, 2, 3, 4, 5, 6, 7], fmt: v => String(GIY[Math.min(7, Math.floor(v + 1e-6))]), tick: v => "'" + String(GIY[v]).slice(2) } },
+  { id: "growth", section: "economy", nav: "Growth", view: V(WHOLE, 30, 190, 10), u: U(), layers: L({ rivers: 0.3 }), time: { key: "ecoyear", label: "Year", from: 1972, to: 2025, dur: 18, ticks: [1972, 1980, 1990, 2000, 2010, 2025], fmt: v => String(Math.round(v)), tick: v => v } },
+  { id: "remit", section: "economy", nav: "Remittances", view: V(WHOLE, 30, 190, 10), u: U(), layers: L({ rivers: 0.3 }), time: { key: "ecoyear", label: "Year", from: 1972, to: 2025, dur: 18, ticks: [1972, 1980, 1990, 2000, 2010, 2025], fmt: v => String(Math.round(v)), tick: v => v } },
+  { id: "trade", section: "economy", nav: "Exports", view: V(WHOLE, 30, 190, 10), u: U(), layers: L({ rivers: 0.3 }), time: { key: "ecoyear", label: "Year", from: 1972, to: 2025, dur: 18, ticks: [1972, 1980, 1990, 2000, 2010, 2025], fmt: v => String(Math.round(v)), tick: v => v } },
+  { id: "tourism", section: "economy", nav: "Tourism", view: V(WHOLE, 30, 190, 10), u: U(), layers: L({ rivers: 0.3 }), time: { key: "ecoyear", label: "Year", from: 1972, to: 2025, dur: 18, ticks: [1972, 1980, 1990, 2000, 2010, 2025], fmt: v => String(Math.round(v)), tick: v => v } },
 ];
