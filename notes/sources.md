@@ -156,3 +156,9 @@ Annotated list of the 25 most useful documents found (Oct 2026). Grade: A = peer
 - Sites: OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright , read on 30 November 2026 through QLever (https://qlever.dev/osm-planet): objects inside Bangladesh tagged power=plant, man_made=works, industrial=*, named landuse=industrial or building=industrial, ports, and objects whose name carries a word such as Garments, Textile, Cement or Steel. Cleaning and the rules for each kind are in `pipeline/make_industry.py`; the values as read are in `raw/industry_osm/`.
 - Limits: volunteer mapping is uneven. Brick kilns and power plants are well covered; garment factories are not (326 here against 3,320 export factories counted by Mapped in Bangladesh, whose data may not be copied). Power plant capacity is as tagged in OpenStreetMap.
 - Front page pictures: taken from the running site by `pipeline/make_thumbs.py`.
+
+## v20: the nakshi kantha view
+
+- Products, districts and application years: the same list as *Crafted and grown* (BUILD 2025, Annex 1, after the DPDT register).
+- Lines that are stitched: district boundaries (BBS), named large rivers (HydroRIVERS), simplified by `pipeline/make_kantha.py` into `data/kantha.json`.
+- The lotus, wheel, kalka and fish are motifs found on kanthas. Which kind of product gets which motif, and the thread colours, are choices made for this page, not a classification from any source.

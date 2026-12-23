@@ -3,8 +3,8 @@
 // hospitals with a slow pulse). The panel side: the national line with its projection band, the model scores,
 // the catchments of the tertiary hospitals, and the burden list.
 import * as THREE from "three";
-import { toScene } from "./terrain.js?v=19";
-import { BASE, CARE, POPC, ACC, BURD } from "./palette.js?v=19";
+import { toScene } from "./terrain.js?v=20";
+import { BASE, CARE, POPC, ACC, BURD } from "./palette.js?v=20";
 const fmt = d3.format(","), f1 = d3.format(".1f");
 const T = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1;
 export const M = v => v >= 1e6 ? f1(v / 1e6) + " M" : fmt(Math.round(v / 1000)) + "k";

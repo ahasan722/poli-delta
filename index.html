@@ -9,7 +9,7 @@
 <meta property="og:description" content="Ten districts carry 45% of the people living under 5 metres, all on the cyclone coast.">
 <meta property="og:image" content="notes/cover.jpg">
 <meta name="theme-color" content="#ffffff">
-<link rel="stylesheet" href="css/poli.css?v=19">
+<link rel="stylesheet" href="css/poli.css?v=20">
 <script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
 </head>
 <body>
@@ -34,7 +34,7 @@
     </div>
     <h2 class="l-h">Six ways in</h2>
     <div class="l-grid" id="landGrid"></div>
-    <div class="l-foot"><span>Text, code and derived data under CC BY 4.0. Source data under their own licences.</span><span>Version 19 · 30 November 2026</span></div>
+    <div class="l-foot"><span>Text, code and derived data under CC BY 4.0. Source data under their own licences.</span><span>Version 20 · 23 December 2026</span></div>
   </div>
 </section>
 <header class="top">
@@ -438,7 +438,7 @@
   </div>
 
   <div class="sec" data-sec="heritage" hidden>
-    <div class="seg seg2" id="herSeg" role="tablist"><button type="button" data-g="names" class="on"><span data-icon="pin" data-size="16"></span>Place names</button><button type="button" data-g="products"><span data-icon="leaf" data-size="16"></span>Crafted and grown</button></div>
+    <div class="seg seg3" id="herSeg" role="tablist"><button type="button" data-g="names" class="on">Place names</button><button type="button" data-g="products">Crafted and grown</button><button type="button" data-g="kantha">Nakshi kantha</button></div>
     <div class="gpane" data-g="names">
       <h2>What the names remember</h2>
       <p>A place name's last syllable says what the place was: a river island, a market, a village. Pick an ending and the unions that carry it come in from the north.</p>
@@ -459,6 +459,15 @@
       <ul class="gilist" id="giList"></ul>
       <p class="src" id="srcGI"></p>
     </div>
+    <div class="gpane" data-g="kantha" hidden>
+      <div class="bignum"><span id="kanYear">2015</span><b id="kanN">1 product</b><small id="kanWhat"></small></div>
+      <p>The same sixty products, sewn. A nakshi kantha is old cloth layered and held together with rows of running stitch, with motifs embroidered on top. Here the coast, the districts and the rivers are stitched the same way, and each product is one motif at its district. Press play to sew them in the order their applications were filed. Point at a motif for its name.</p>
+      <div class="tsec">Four motifs <small>click one to keep its kind</small></div>
+      <div id="kanKinds"></div>
+      <div class="tsec">Sewn in <span id="kanYr2">2015</span></div>
+      <ul class="gilist" id="kanList"></ul>
+      <p class="src" id="srcKan"></p>
+    </div>
   </div>
 
   <nav class="pnav" aria-label="Step navigation">
@@ -472,7 +481,8 @@
 <div id="stage" aria-label="Map of the Bengal delta. Drag to pan, scroll to zoom, right-drag to rotate in 3D.">
   <div class="loader" id="loader" role="status"><div class="lt">Loading the delta</div><div class="lbar"><i id="loadFill"></i></div><div class="lp" id="loadPct">0%</div></div>
 
-  <div id="board" aria-label="Bangladesh's economy through time"><div id="boardIn"></div><button type="button" id="boardSize" aria-pressed="false">Larger chart</button></div>
+  <div id="kantha"></div>
+<div id="board" aria-label="Bangladesh's economy through time"><div id="boardIn"></div><button type="button" id="boardSize" aria-pressed="false">Larger chart</button></div>
   <div class="key" id="key" aria-label="Key"></div>
 
   <div class="controls" role="toolbar" aria-label="Map controls">
@@ -613,6 +623,6 @@
 <div class="sr" id="live" aria-live="polite"></div>
 
 <script src="lib/d3.min.js"></script>
-<script type="module" src="js/main.js?v=19"></script>
+<script type="module" src="js/main.js?v=20"></script>
 </body>
 </html>

@@ -97,3 +97,5 @@ export const DECADE = { 1970: "#8b93a0", 1980: "#56B4E9", 1990: "#0072B2", 2000:
 export const ECO = { bubble: "#006a4e", up: "#009E73", down: "#D55E00", farm: "#E69F00", industry: "#0072B2", services: "#AA4499", pos: "#2166ac", neg: "#b2182b", remit: "#D55E00", exports: "#0072B2", tour: "#009E73" };
 // industry sites, by what is made (Tableau 10, with darker steps where a tint would fade on the relief)
 export const INDK = { G: "#e15759", T: "#f28e2b", L: "#b07aa1", J: "#9c755f", P: "#d37295", S: "#4e79a7", C: "#79706e", F: "#59a14f", K: "#499894", O: "#1b1b1b", E: "#b6992d", Y: "#1f4e79", H: "#0b3954", Z: "#86bcb6", A: "#a0a0a0", B: "#c4a484" };
+// the nakshi kantha view: thread colours a kantha is sewn in (red, indigo, black, with turmeric yellow and green), on white cloth
+export const KANTHA = { red: "#b3202a", indigo: "#1f3a8a", black: "#1b1b1b", border: "#9aa3ad", ground: "#e3e6ea", C: "#b3202a", S: "#b97a00", F: "#1f6f43", O: "#1f3a8a" };

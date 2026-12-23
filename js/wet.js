@@ -3,9 +3,9 @@
 // beels as rings; waterbird sites as discs sized by the latest count, with birds streaming in down the two flyways.
 // Panels: small d3 charts that draw themselves in.
 import * as THREE from "three";
-import { toScene } from "./terrain.js?v=19";
-import { makeLabel } from "./layers.js?v=19";
-import { WET, BIRD, FISHR, BASE } from "./palette.js?v=19";
+import { toScene } from "./terrain.js?v=20";
+import { makeLabel } from "./layers.js?v=20";
+import { WET, BIRD, FISHR, BASE } from "./palette.js?v=20";
 
 const fmt = d3.format(","), f1 = d3.format(".1f");
 const T = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1;
