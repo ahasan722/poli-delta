@@ -5,25 +5,25 @@
 // Navigation is a stepper (buttons, keys, the wheel over the story panel); the wheel over the map zooms it.
 // Every step and selection lives in the URL, so the Back button and shared links work.
 import * as THREE from "three";
-import { buildTerrain, heightSampler, toScene, GRID, KM_PER_DEG_LAT, KM_PER_DEG_LON } from "./terrain.js?v=20";
-import { buildStorms, buildFarRivers, buildRivers, buildDistricts, buildPrisms, makeLabel, PLACES } from "./layers.js?v=20";
-import { CHAPTERS, SITE, GIY } from "./story.js?v=20";
-import { charts } from "./charts.js?v=20";
-import { cards } from "./cards.js?v=20";
-import { WindField, StormPlayer } from "./wind.js?v=20";
-import { BASE, SEV, sevHex, windHex, WIND, FLOOD, LOW, RIVER, ACCENT, DEPTH, CROP, CROP_NAME, REGION, REGION_ORDER, hex, WET, BIRD, FISHR, MANGROVE, TEA, SEASONCOL, ROAD, RAIL, RAIN, POPC, ACC, BURD, CARE, RSYS, NATION, CITYC, NAMEK, GIK, ECO, INDK, KANTHA } from "./palette.js?v=20";
-import { createBoard, ecoBars, ecoLines, ecoStack, ecoCorr, show as showEco } from "./economy.js?v=20";
-import { buildIndustry, updateIndustry, pickIndustry, indChips, beltList, drawBelt, drawIndDistricts, plantList, IND_ORDER, IND_SETS } from "./industry.js?v=20";
-import { createKantha, motifIcon, KAN_MOTIF } from "./kantha.js?v=20";
-import { buildNames, updateNames, buildGI, updateGI, namesList, drawNameTest, nameCard, drawGIYears, giList, GI_KIND, GI_ORDER } from "./heritage.js?v=20";
-import { buildSource, updateSource, riverBox, drawSourceStrips, sourceCard, RGROUPS, buildCities, updateCities, drawCityBars, cityPop } from "./source.js?v=20";
-import { buildTransport, updateTransport } from "./transport.js?v=20";
-import { buildRain, drawRainYear, drawRainYears, rainHex } from "./rain.js?v=20";
-import { buildV12, updateV12, drawCalendar, drawTea, drawTeaOut, drawTigers, drawSundFish, inField, MONTH } from "./v12.js?v=20";
-import { buildWet, updateWet, wetAt, haorR, drawHaorDistricts, drawBirds, drawFishNational, drawFishSpecies, sparkKt } from "./wet.js?v=20";
-import { icon, hydrate, STEP_ICON } from "./icons.js?v=20";
-import { buildHealth, updateHealth, drawPopNat, modelTable, districtModelTable, drawCatch, popHex, accHex, burdHex, ACC_BR, M as Mfmt } from "./people.js?v=20";
-import { buildAtlas, updateAtlas, drawMerge, drawHilsa, drawHalda, drawClock, drawDecades, drawFloodYears, drawErosion, seasonOf, monthOf } from "./atlas.js?v=20";
+import { buildTerrain, heightSampler, toScene, GRID, KM_PER_DEG_LAT, KM_PER_DEG_LON } from "./terrain.js?v=21";
+import { buildStorms, buildFarRivers, buildRivers, buildDistricts, buildPrisms, makeLabel, PLACES } from "./layers.js?v=21";
+import { CHAPTERS, SITE, GIY } from "./story.js?v=21";
+import { charts } from "./charts.js?v=21";
+import { cards } from "./cards.js?v=21";
+import { WindField, StormPlayer } from "./wind.js?v=21";
+import { BASE, SEV, sevHex, windHex, WIND, FLOOD, LOW, RIVER, ACCENT, DEPTH, CROP, CROP_NAME, REGION, REGION_ORDER, hex, WET, BIRD, FISHR, MANGROVE, TEA, SEASONCOL, ROAD, RAIL, RAIN, POPC, ACC, BURD, CARE, RSYS, NATION, CITYC, NAMEK, GIK, ECO, INDK, KANTHA } from "./palette.js?v=21";
+import { createBoard, ecoBars, ecoLines, ecoStack, ecoCorr, show as showEco } from "./economy.js?v=21";
+import { buildIndustry, updateIndustry, pickIndustry, indChips, beltList, drawBelt, drawIndDistricts, plantList, IND_ORDER, IND_SETS } from "./industry.js?v=21";
+import { createKantha, motifIcon, KAN_MOTIF } from "./kantha.js?v=21";
+import { buildNames, updateNames, buildGI, updateGI, namesList, drawNameTest, nameCard, drawGIYears, giList, GI_KIND, GI_ORDER } from "./heritage.js?v=21";
+import { buildSource, updateSource, riverBox, drawSourceStrips, sourceCard, RGROUPS, buildCities, updateCities, drawCityBars, cityPop } from "./source.js?v=21";
+import { buildTransport, updateTransport } from "./transport.js?v=21";
+import { buildRain, drawRainYear, drawRainYears, rainHex } from "./rain.js?v=21";
+import { buildV12, updateV12, drawCalendar, drawTea, drawTeaOut, drawTigers, drawSundFish, inField, MONTH } from "./v12.js?v=21";
+import { buildWet, updateWet, wetAt, haorR, drawHaorDistricts, drawBirds, drawFishNational, drawFishSpecies, sparkKt } from "./wet.js?v=21";
+import { icon, hydrate, STEP_ICON } from "./icons.js?v=21";
+import { buildHealth, updateHealth, drawPopNat, modelTable, districtModelTable, drawCatch, popHex, accHex, burdHex, ACC_BR, M as Mfmt } from "./people.js?v=21";
+import { buildAtlas, updateAtlas, drawMerge, drawHilsa, drawHalda, drawClock, drawDecades, drawFloodYears, drawErosion, seasonOf, monthOf } from "./atlas.js?v=21";
 
 const $ = id => document.getElementById(id);
 const stage = $("stage");
@@ -290,7 +290,7 @@ function goStep(i, { push = true, instant = false } = {}) {
   if (!ch.explore) { const want = { ...DEFAULT_RULE, theme: ch.theme || "rule", ...(ch.crop ? { crop: ch.crop } : {}), ...(ch.theme === "season" || ch.theme === "rain" ? { month: 0 } : {}), ...(ch.theme === "pop" ? { year: 1991 } : {}) };
     if (["theme", "metric", "sevMin", "crop", "month", "year"].some(k => state.rule[k] !== want[k])) { state.rule = want; syncTree(); applyRule(); } }
   // the step's own timeline starts from zero and plays once (in full at once when motion is reduced)
-  setTimeline(ch.time || null, { autoplay: !reduced, at: reduced ? 1 : 0 });
+  { const held = !!(ch.time && ch.time.hold); setTimeline(ch.time || null, { autoplay: !reduced && !held, at: reduced || held ? 1 : 0 }); if (held) cur[ch.time.key] = ch.time.to; }
   if (ch.time && instant) cur[ch.time.key] = lerp(ch.time.from, ch.time.to, state.tl.t);
   state.ov = {}; stepUI(i); syncLayers(); charts.play?.(ch.id); if (ch.section) openSection(ch);
   if (state.gl) { const p = stepPose(i); if (instant) { copyPose(camT, p); copyPose(cam, p); flight = null; } else if (!state.pick) flyTo(p); }
@@ -1068,17 +1068,27 @@ function giTick(v) {
 }
 // ---- heritage: the nakshi kantha --------------------------------------------------------------------------------
 let kanB = null;
+// two places, each marked at its upazila. Sources: Banglapedia (Jasimuddin; Naksi Kanthar Math), Faridpur district portal, The Daily Star.
+const KAN_PLACES = [
+  { label: "Gafargaon", align: "left", lon: 90.56, lat: 24.396, title: "Gafargaon, Mymensingh", text: "Jasimuddin came to Gafargaon in 1928. A clash he saw at a village here is what the ballad Nakshi Kanthar Math, published in 1929, was written from. Ahmed Ali of Shilashi village, known as Rupa Miah, was the Rupai of the poem." },
+  { label: "Faridpur", lon: 89.819, lat: 23.609, title: "Faridpur Sadar", text: "Jasimuddin was born at Tambulkhana on 1 January 1903. His home and his grave are at Gobindapur, beside the Kumar river. He died on 14 March 1976." }];
+function kanCard(o) { const el = $("kanCard"); if (!o) { el.innerHTML = ""; return; }
+  el.innerHTML = o.title ? `<div class="kcard"><b>${o.title}</b><p>${o.text}</p></div>` : `<div class="kcard"><b><i class="dot" style="background:${KANTHA[o.k]}"></i>${o.name}</b><p>${GI_KIND[o.k]} · ${o.d.length ? o.d.join(" and ") : "not tied to one district"} · application filed ${o.y}</p></div>`; }
+function kanTip(o, x, y) { if (!o) { hideTip(); return; } tip.innerHTML = o.title ? `<div class="t"><i style="background:${KANTHA.black}"></i>${o.title}</div><div class="row">Jasimuddin · press for the note</div>` : `<div class="t"><i style="background:${KANTHA[o.k]}"></i>${o.name}</div><div class="row">${GI_KIND[o.k]}</div><div class="row">${o.d.length ? o.d.join(" and ") : "Not tied to one district"} · application filed ${o.y}</div>`; tip.classList.add("on"); placeTip(x, y); }
 function openKantha() { const H = D.her;
-  if (!kanB) { kanB = createKantha($("kantha"), H, D.kan, (g, x, y) => { kick(); if (!g) { hideTip(); return; } tip.innerHTML = `<div class="t"><i style="background:${KANTHA[g.k]}"></i>${g.name}</div><div class="row">${GI_KIND[g.k]}</div><div class="row">${g.d.length ? g.d.join(" and ") : "Not tied to one district"} · application filed ${g.y}</div>`; tip.classList.add("on"); placeTip(x, y); });
+  if (!kanB) { kanB = createKantha($("kantha"), H, D.kan, (g, x, y) => kanTip(g, x, y), { kick, places: KAN_PLACES, onPick: (o, x, y) => { kanCard(o); if (o && matchMedia("(pointer: coarse)").matches) kanTip(o, x, y); } });
     const names = { lotus: "Lotus", wheel: "Wheel", kalka: "Kalka", fish: "Fish" }; $("kanKinds").innerHTML = "";
     GI_ORDER.forEach(k => { const b = document.createElement("button"); b.type = "button"; b.className = "kkind"; b.dataset.k = k; b.appendChild(motifIcon(k, 34)); b.insertAdjacentHTML("beforeend", `<span>${names[KAN_MOTIF[k]]}<small>${GI_KIND[k]}</small></span><b>${H.gi.filter(g => g.k === k).length}</b>`);
       b.addEventListener("click", () => { state.kanKind = state.kanKind === k ? null : k; kanB.kind(state.kanKind); $("kanKinds").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.k === state.kanKind)); state.kanYr = 0; kick(); }); $("kanKinds").appendChild(b); });
-    $("srcKan").textContent = H.src.gi + " The lotus, wheel, kalka and fish are motifs found on kanthas; which kind gets which motif is a choice made for this page. Rivers: HydroRIVERS. Districts: BBS."; }
+    $("kanPlaces").innerHTML = KAN_PLACES.map((p, i) => `<button type="button" class="belt" data-i="${i}"><b>${i + 1}</b><span><strong>${p.title}</strong><small>${p.text}</small></span></button>`).join("");
+    $("kanPlaces").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { kanB.goPlace(+b.dataset.i); kanCard(KAN_PLACES[+b.dataset.i]); }));
+    $("kanList").addEventListener("click", e => { const li = e.target.closest("li[data-n]"); if (!li) return; kanB.goProduct(li.dataset.n); kanCard(H.gi.find(g => g.name === li.dataset.n)); });
+    $("srcKan").textContent = H.src.gi + " The lotus, wheel, kalka and fish are motifs found on kanthas; which kind gets which motif is a choice made for this page. Jasimuddin: Banglapedia; Faridpur district portal; The Daily Star, on the death of Ahmed Ali. The two places are marked at their upazila, not the village. Rivers: HydroRIVERS. Districts: BBS."; }
   kanB.open(performance.now() / 1000); state.kanT0 = performance.now() / 1000; state.kanYr = 0; hideTip(); }
 function kanTick(v, time) { if (CHAPTERS[state.step].id !== "kantha" || !kanB) return; const step = v.giyear ?? 7.99; kanB.tick(step, time); if (time - (state.kanT0 || 0) < 4) kick();
   const yr = GIY[clamp(Math.floor(step + 1e-6), 0, GIY.length - 1)]; if (state.kanYr === yr) return; state.kanYr = yr; const H = D.her, cur = H.gi.filter(g => g.y === yr).length, upto = H.gi.filter(g => g.y <= yr).length;
   $("kanYear").textContent = yr; $("kanN").textContent = cur + (cur === 1 ? " motif" : " motifs"); $("kanWhat").textContent = `sewn for that year · ${upto} of ${H.gi.length} on the cloth`; $("kanYr2").textContent = yr; { const rows = H.gi.filter(g => g.y === yr && (!state.kanKind || g.k === state.kanKind)).sort((p, q) => GI_ORDER.indexOf(p.k) - GI_ORDER.indexOf(q.k));
-    $("kanList").innerHTML = rows.length ? rows.map(g => `<li><i style="background:${KANTHA[g.k]}"></i><b>${g.name}</b><span>${g.d.length ? g.d.join(" and ") : "not tied to one district"}</span></li>`).join("") : `<p class="note">None of this kind in ${yr}.</p>`; } }
+    $("kanList").innerHTML = rows.length ? rows.map(g => `<li data-n="${g.name}" tabindex="0"><i style="background:${KANTHA[g.k]}"></i><b>${g.name}</b><span>${g.d.length ? g.d.join(" and ") : "not tied to one district"}</span></li>`).join("") : `<p class="note">None of this kind in ${yr}.</p>`; } }
 // ---- source to sea, and the city corporations ------------------------------------------------------------------
 function flyBox(box, pitch = 22, az = 180) { if (!state.gl) return; const p = fitView({ box, top: 8, pitch, az }, state.dimTarget ? pitch : 0, state.dimTarget ? az : 180); p.pitch = pitch; p.az = az; flyTo(p); }
 function syncSrc() {
@@ -1353,7 +1363,7 @@ function resize() {
 addEventListener("resize", () => { resize(); moveTabInk(); });
 
 window.__poli = {
-  landing: showLanding, kanPoint: n => kanB && kanB.point(n),
+  landing: showLanding, kanPoint: n => kanB && kanB.point(n), kanView: () => kanB && kanB.view(),
   get state() { return state; }, get cam() { return cam; }, get camT() { return camT; }, get flight() { return flight; }, get uniforms() { return terrain && terrain.uniforms; },
   get camera() { return camera; }, get data() { return D; }, get cur() { return cur; }, get prisms() { return prisms; },
   go: i => goStep(typeof i === "string" ? CHAPTERS.findIndex(c => c.id === i) : i), idx: id => CHAPTERS.findIndex(c => c.id === id), about: o => showAbout(o), select: id => selectDistrict(id), play: sid => playStorm(sid), setDim: t => setDim(t), clear: () => clearFocus(),

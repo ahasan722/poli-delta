@@ -3,9 +3,9 @@
 // power plants, the ports and the export zones carry their names. The panel side: kinds as chips, the belts the
 // tour stops at, districts as bars and the power plants as a list.
 import * as THREE from "three";
-import { toScene } from "./terrain.js?v=20";
-import { makeLabel } from "./layers.js?v=20";
-import { BASE, INDK } from "./palette.js?v=20";
+import { toScene } from "./terrain.js?v=21";
+import { makeLabel } from "./layers.js?v=21";
+import { BASE, INDK } from "./palette.js?v=21";
 
 const fmt = d3.format(","), still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const kmh = (m, exag) => Math.max(m, 0) * 0.001 * exag;

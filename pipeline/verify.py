@@ -398,7 +398,7 @@ async def main():
 
         # ---- v20: the nakshi kantha view
         ctx = await b.new_context(viewport={"width": 1440, "height": 860}); pg = tame(await ctx.new_page()); e6 = []; pg.on("pageerror", lambda e: e6.append(str(e)))
-        await pg.goto(URL); await pg.evaluate("__poli.go('kantha')"); await pg.wait_for_timeout(1200); await pg.evaluate("__poli.state.tl.playing = false; __poli.state.tl.t = 1"); await pg.wait_for_timeout(4200)
+        await pg.goto(URL); await pg.evaluate("__poli.go('kantha')"); await pg.wait_for_timeout(4800); check(await pg.evaluate("__poli.state.tl.t === 1 && !__poli.state.tl.playing"), "kantha: opens complete and still, not playing")
         k = await pg.evaluate("(() => { const c = document.querySelector('#kantha canvas'), x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data; let ink = 0, red = 0; for (let i = 0; i < d.length; i += 16) { if (d[i] + d[i + 1] + d[i + 2] < 600) ink++; if (d[i] > 150 && d[i + 1] < 70 && d[i + 2] < 70) red++; } return [getComputedStyle(document.getElementById('kantha')).display, document.body.dataset.her, ink, red, document.querySelectorAll('#kanKinds .kkind').length, document.getElementById('kanWhat').textContent, document.querySelectorAll('#kanList li').length, document.querySelectorAll('#herSeg button').length]; })()")
         check(k[0] == "block" and k[1] == "kantha" and k[2] > 4000 and k[3] > 300 and k[4] == 4 and "60 of 60" in k[5] and k[6] == 21 and k[7] == 3, f"kantha: the cloth is drawn, four motifs in the panel, all 60 sewn at the last year ({k})")
         await pg.evaluate("__poli.state.tl.t = 0.01"); await pg.wait_for_timeout(700); k0 = await pg.evaluate("[document.getElementById('kanYear').textContent, document.getElementById('kanWhat').textContent]")
@@ -406,6 +406,14 @@ async def main():
         pt = await pg.evaluate("__poli.kanPoint('Nakshi kantha')"); await pg.mouse.move(pt[0] - 3, pt[1]); await pg.wait_for_timeout(100); await pg.mouse.move(pt[0], pt[1]); await pg.wait_for_timeout(300)
         tp = await pg.evaluate("[document.getElementById('tip').classList.contains('on'), document.getElementById('tip').textContent]")
         check(tp[0] and "Nakshi kantha" in tp[1] and "Jamalpur" in tp[1] and "2019" in tp[1], f"kantha: pointing at a motif names the product, district and year ({tp[1][:70]})")
+        v0 = await pg.evaluate("__poli.kanView().k"); await pg.mouse.move(pt[0], pt[1]); await pg.mouse.wheel(0, -600); await pg.wait_for_timeout(400); v1 = await pg.evaluate("__poli.kanView()")
+        p2 = await pg.evaluate("__poli.kanPoint('Nakshi kantha')"); check(v0 == 1 and v1["k"] > 2 and abs(p2[0] - pt[0]) < 3 and abs(p2[1] - pt[1]) < 3, f"kantha: scrolling zooms the cloth about the pointer (x{v1['k']:.1f})")
+        await pg.mouse.move(pt[0] + 150, pt[1] + 120); await pg.mouse.down(); await pg.mouse.move(pt[0] + 60, pt[1] + 60, steps=5); await pg.mouse.up(); await pg.wait_for_timeout(300); v2 = await pg.evaluate("__poli.kanView()")
+        check(abs((v2["x"] - v1["x"]) + 90) < 3 and abs((v2["y"] - v1["y"]) + 60) < 3, "kantha: dragging moves the cloth")
+        await pg.click("#kanPlaces button[data-i='0']"); await pg.wait_for_timeout(1500); g = await pg.evaluate("[__poli.kanView().k, document.getElementById('kanCard').textContent, __poli.kanPoint('Gafargaon')]"); box = await pg.evaluate("(() => { const r = document.getElementById('kantha').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()")
+        check(abs(g[0] - 4.2) < 0.01 and "1928" in g[1] and abs(g[2][0] - (box[0] + box[2] / 2)) < 4, f"kantha: a Jasimuddin place flies the cloth there and shows its note (x{g[0]:.1f})")
+        await pg.click("#kantha .kbar button[data-z='home']"); await pg.wait_for_timeout(1300); check(await pg.evaluate("__poli.kanView().k") == 1, "kantha: the home button returns the whole cloth")
+        pt = await pg.evaluate("__poli.kanPoint('Nakshi kantha')"); await pg.mouse.click(pt[0], pt[1]); await pg.wait_for_timeout(300); check("Jamalpur" in await pg.evaluate("document.getElementById('kanCard').textContent"), "kantha: pressing a motif pins it in the panel")
         await pg.click("#kanKinds .kkind[data-k='O']"); await pg.wait_for_timeout(300); check(await pg.evaluate("__poli.state.kanKind") == "O" and await pg.evaluate("document.querySelectorAll('#kanList li').length") < 21, "kantha: a motif in the panel keeps its kind")
         await pg.click("#herSeg button[data-g='names']"); await pg.wait_for_timeout(1200)
         check(await pg.evaluate("getComputedStyle(document.getElementById('kantha')).display") == "none" and not e6, f"kantha: leaving it returns the map, no errors {e6[:2]}"); await ctx.close()

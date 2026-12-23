@@ -65,7 +65,7 @@ export const CHAPTERS = [
   { id: "products", section: "heritage", nav: "Crafted and grown", view: V([88.0, 20.6, 92.7, 26.7], 22, 186, 8), u: U({ uFar: 0.3, uRiverGlow: 0.2 }), layers: L({ rivers: 0.25, labels: 0, borders: 0.9, gi: 1 }),
     time: { key: "giyear", label: "Year", from: 0, to: 7.99, dur: 15, ticks: [0, 1, 2, 3, 4, 5, 6, 7], fmt: v => String(GIY[Math.min(7, Math.floor(v + 1e-6))]), tick: v => "'" + String(GIY[v]).slice(2) } },
   { id: "kantha", section: "heritage", nav: "Nakshi kantha", view: V([88.0, 20.6, 92.7, 26.7], 0, 180, 8), u: U(), layers: L({ rivers: 0, labels: 0, borders: 0 }),
-    time: { key: "giyear", label: "Year", from: 0, to: 7.99, dur: 22, ticks: [0, 1, 2, 3, 4, 5, 6, 7], fmt: v => String(GIY[Math.min(7, Math.floor(v + 1e-6))]), tick: v => "'" + String(GIY[v]).slice(2) } },
+    time: { key: "giyear", hold: true, label: "Year", from: 0, to: 7.99, dur: 22, ticks: [0, 1, 2, 3, 4, 5, 6, 7], fmt: v => String(GIY[Math.min(7, Math.floor(v + 1e-6))]), tick: v => "'" + String(GIY[v]).slice(2) } },
   { id: "growth", section: "economy", nav: "Growth", view: V(ECOBOX, 30, 190, 10), u: U(), layers: L({ rivers: 0.3, labels: 0.5, industry: 1 }), time: ECOT },
   { id: "industry", section: "economy", nav: "Industry", view: V(WHOLE, 30, 190, 10), u: U(), layers: L({ rivers: 0.3, labels: 0.5, industry: 1 }), time: { key: "indstop", label: "Tour", from: 0, to: 6.999, dur: 35, ticks: [0, 1, 2, 3, 4, 5, 6], fmt: v => TOUR[Math.floor(v)], tick: v => v === 0 ? "All" : v } },
   { id: "remit", section: "economy", nav: "Remittances", view: V(ECOBOX, 30, 190, 10), u: U(), layers: L({ rivers: 0.3, labels: 0.9, borders: 0.5 }), time: ECOT },

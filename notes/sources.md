@@ -162,3 +162,10 @@ Annotated list of the 25 most useful documents found (Oct 2026). Grade: A = peer
 - Products, districts and application years: the same list as *Crafted and grown* (BUILD 2025, Annex 1, after the DPDT register).
 - Lines that are stitched: district boundaries (BBS), named large rivers (HydroRIVERS), simplified by `pipeline/make_kantha.py` into `data/kantha.json`.
 - The lotus, wheel, kalka and fish are motifs found on kanthas. Which kind of product gets which motif, and the thread colours, are choices made for this page, not a classification from any source.
+
+## v21: Jasimuddin on the kantha
+
+- Birth at Tambulkhana (1 January 1903), death (14 March 1976), works and dates: Banglapedia, *Jasimuddin* and *Naksi Kanthar Math*, https://en.banglapedia.org/index.php/Jasimuddin
+- Home and grave at Gobindapur beside the Kumar river: Faridpur district portal, https://faridpur.gov.bd
+- Gafargaon, 1928, the clash, and Ahmed Ali (Rupa Miah) of Shilashi village: The Daily Star, *Palli Kabi's Rupai passes away*.
+- Both places are marked at the upazila (Faridpur Sadar, Gafargaon), not at the village. No line of the poem is quoted.

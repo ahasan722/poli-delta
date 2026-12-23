@@ -9,7 +9,7 @@
 <meta property="og:description" content="Ten districts carry 45% of the people living under 5 metres, all on the cyclone coast.">
 <meta property="og:image" content="notes/cover.jpg">
 <meta name="theme-color" content="#ffffff">
-<link rel="stylesheet" href="css/poli.css?v=20">
+<link rel="stylesheet" href="css/poli.css?v=21">
 <script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
 </head>
 <body>
@@ -34,7 +34,7 @@
     </div>
     <h2 class="l-h">Six ways in</h2>
     <div class="l-grid" id="landGrid"></div>
-    <div class="l-foot"><span>Text, code and derived data under CC BY 4.0. Source data under their own licences.</span><span>Version 20 · 23 December 2026</span></div>
+    <div class="l-foot"><span>Text, code and derived data under CC BY 4.0. Source data under their own licences.</span><span>Version 21 · 23 December 2026</span></div>
   </div>
 </section>
 <header class="top">
@@ -461,10 +461,13 @@
     </div>
     <div class="gpane" data-g="kantha" hidden>
       <div class="bignum"><span id="kanYear">2015</span><b id="kanN">1 product</b><small id="kanWhat"></small></div>
-      <p>The same sixty products, sewn. A nakshi kantha is old cloth layered and held together with rows of running stitch, with motifs embroidered on top. Here the coast, the districts and the rivers are stitched the same way, and each product is one motif at its district. Press play to sew them in the order their applications were filed. Point at a motif for its name.</p>
+      <p>The same sixty products, sewn as a nakshi kantha: the coast, the districts and the rivers in running stitch, and one motif for each product at its district. Drag the cloth to move, scroll or pinch to go closer, and press a motif to pin it. Play sews them again in the order their applications were filed.</p>
+      <div id="kanCard" aria-live="polite"></div>
+      <div class="tsec">Jasimuddin and <i>Nakshi Kanthar Math</i> <small>press one to go there</small></div>
+      <div id="kanPlaces"></div>
       <div class="tsec">Four motifs <small>click one to keep its kind</small></div>
       <div id="kanKinds"></div>
-      <div class="tsec">Sewn in <span id="kanYr2">2015</span></div>
+      <div class="tsec">Sewn in <span id="kanYr2">2015</span> <small>press one to find it</small></div>
       <ul class="gilist" id="kanList"></ul>
       <p class="src" id="srcKan"></p>
     </div>
@@ -623,6 +626,6 @@
 <div class="sr" id="live" aria-live="polite"></div>
 
 <script src="lib/d3.min.js"></script>
-<script type="module" src="js/main.js?v=20"></script>
+<script type="module" src="js/main.js?v=21"></script>
 </body>
 </html>

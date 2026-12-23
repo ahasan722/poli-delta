@@ -4,9 +4,9 @@
 // Products: one disc for each product on its district, arriving in the year its application was filed.
 // The panel side: the endings as a list, the test (share on open water, with its 95% range), the years as bars.
 import * as THREE from "three";
-import { toScene } from "./terrain.js?v=20";
-import { makeLabel } from "./layers.js?v=20";
-import { BASE, NAMEK, GIK } from "./palette.js?v=20";
+import { toScene } from "./terrain.js?v=21";
+import { makeLabel } from "./layers.js?v=21";
+import { BASE, NAMEK, GIK } from "./palette.js?v=21";
 
 const fmt = d3.format(","), pct = v => Math.round(v * 100) + "%";
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;

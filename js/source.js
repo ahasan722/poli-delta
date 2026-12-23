@@ -4,9 +4,9 @@
 // Cities: a disc for each corporation whose area is its people at the year on the timeline, with a slow ring.
 // The panel side: each river as a strip split by the countries it crosses, and the cities as bars that follow the year.
 import * as THREE from "three";
-import { toScene } from "./terrain.js?v=20";
-import { makeLabel } from "./layers.js?v=20";
-import { BASE, RSYS, NATION, CITYC } from "./palette.js?v=20";
+import { toScene } from "./terrain.js?v=21";
+import { makeLabel } from "./layers.js?v=21";
+import { BASE, RSYS, NATION, CITYC } from "./palette.js?v=21";
 
 const fmt = d3.format(","), f1 = d3.format(".1f");
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
